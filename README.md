@@ -1,0 +1,50 @@
+# OMG — childminder setting platform
+
+A web app for Ofsted-registered childminders (clients of The Ofsted Management
+Group) to run their setting day to day. Version 1 covers only what the EYFS
+statutory framework for childminders requires for daily running.
+
+## What's in version 1
+
+- **Accounts** — one account per setting. The childminder is the owner and can
+  add assistants. Each setting only ever sees its own data.
+- **Children's records** — name, date of birth, home address, who the child
+  normally lives with, key person, allergies, dietary and medical needs;
+  parents/carers (address, parental responsibility, legal contact), emergency
+  contacts, people allowed to collect, and an optional collection password.
+- **Register** — sign children in and out with times; who dropped off and who
+  collected. Releasing a child to someone not on their collection list needs a
+  confirmation and is flagged in the record. Adults start and end duty.
+- **Ratio check** — warns live when the children present exceed EYFS
+  childminder ratios for the adults on duty (6 under 8, of whom 3 young
+  children, of whom 1 under 1, per adult). See `src/lib/ratios.ts`.
+- **Daily records** — the EYFS daily record (children present, hours of
+  attendance, key person) for any date, printable. The owner can correct an
+  entry; the reason is kept with the record.
+
+Planned next: medicines (permission and administration records) and
+accidents/injuries/first aid (with the 14-day Ofsted notification reminder).
+
+> The EYFS rules here were written without access to gov.uk. Before release,
+> check `src/lib/ratios.ts` and the child-record fields against the
+> framework version in force (September 2026 edition).
+
+## Running locally
+
+Requires Node 20+ and PostgreSQL.
+
+```bash
+cp .env.example .env          # set DATABASE_URL; ALLOW_SIGNUP="true" for local use
+npm install
+npx prisma migrate deploy
+npm run dev                   # http://localhost:3000
+npm test                      # ratio and time rules
+```
+
+All times are UK local time (Europe/London).
+
+## Tech
+
+Next.js (App Router, server actions), TypeScript, Prisma + PostgreSQL,
+Tailwind CSS. Passwords are hashed with bcrypt; sessions are random tokens
+stored hashed in the database, sent as an HTTP-only cookie.

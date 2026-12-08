@@ -1,0 +1,145 @@
+// OMG childminder platform — data model.
+// Every row that belongs to a setting carries settingId; all queries are
+// scoped by the signed-in user's setting so settings never see each other's data.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER // the registered childminder
+  ASSISTANT // childminder's assistant
+}
+
+model Setting {
+  id                 String   @id @default(cuid())
+  name               String
+  address            String
+  phone              String
+  ofstedNumber       String?
+  createdAt          DateTime @default(now())
+
+  users              User[]
+  children           Child[]
+  attendance         Attendance[]
+  staffAttendance    StaffAttendance[]
+}
+
+model User {
+  id              String    @id @default(cuid())
+  settingId       String
+  setting         Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  name            String
+  email           String    @unique
+  passwordHash    String
+  role            Role      @default(ASSISTANT)
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+
+  sessions        Session[]
+  keyChildren     Child[]   @relation("KeyPerson")
+  staffAttendance StaffAttendance[]
+  signedIn        Attendance[] @relation("SignedInBy")
+  signedOut       Attendance[] @relation("SignedOutBy")
+}
+
+model Session {
+  id        String   @id // random token, stored hashed
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// EYFS: information recorded about each child.
+model Child {
+  id                  String    @id @default(cuid())
+  settingId           String
+  setting             Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  firstName           String
+  lastName            String
+  dateOfBirth         DateTime  @db.Date
+  homeAddress         String
+  startDate           DateTime? @db.Date
+  leftDate            DateTime? @db.Date
+  keyPersonId         String?
+  keyPerson           User?     @relation("KeyPerson", fields: [keyPersonId], references: [id], onDelete: SetNull)
+  livesWith           String    // which parent(s)/carer(s) the child normally lives with
+  dietaryRequirements String    @default("")
+  allergies           String    @default("")
+  healthNotes         String    @default("")
+  collectionPassword  String    @default("") // used when someone not named by the parent collects
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  contacts            Contact[]
+  attendance          Attendance[]
+
+  @@index([settingId])
+}
+
+// Parents/carers, emergency contacts and people authorised to collect.
+model Contact {
+  id                     String  @id @default(cuid())
+  childId                String
+  child                  Child   @relation(fields: [childId], references: [id], onDelete: Cascade)
+  name                   String
+  relationship           String
+  phone                  String
+  email                  String  @default("")
+  address                String  @default("")
+  isParentCarer          Boolean @default(false)
+  hasParentalResponsibility Boolean @default(false)
+  hasLegalContact        Boolean @default(true)
+  isEmergencyContact     Boolean @default(false)
+  canCollect             Boolean @default(false)
+  sortOrder              Int     @default(0)
+
+  @@index([childId])
+}
+
+// EYFS daily record: children on the premises, hours of attendance, key person.
+// A child can have more than one record per day (e.g. school runs).
+model Attendance {
+  id              String    @id @default(cuid())
+  settingId       String
+  setting         Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId         String
+  child           Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  day             DateTime  @db.Date // local (Europe/London) calendar day
+  signInAt        DateTime
+  signOutAt       DateTime?
+  droppedOffBy    String    @default("")
+  collectedBy     String    @default("")
+  collectorNotAuthorised Boolean @default(false)
+  keyPersonName   String    @default("") // snapshot for the daily record
+  signedInById    String?
+  signedInBy      User?     @relation("SignedInBy", fields: [signedInById], references: [id], onDelete: SetNull)
+  signedOutById   String?
+  signedOutBy     User?     @relation("SignedOutBy", fields: [signedOutById], references: [id], onDelete: SetNull)
+  notes           String    @default("")
+
+  @@index([settingId, day])
+  @@index([childId, day])
+}
+
+// Adults on duty — needed to check ratios.
+model StaffAttendance {
+  id        String    @id @default(cuid())
+  settingId String
+  setting   Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day       DateTime  @db.Date
+  startAt   DateTime
+  endAt     DateTime?
+
+  @@index([settingId, day])
+}

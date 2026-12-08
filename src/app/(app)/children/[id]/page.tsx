@@ -1,0 +1,100 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { formatDate } from "@/lib/time";
+import { addContact, deleteContact } from "../actions";
+import { ContactForm } from "./ContactForm";
+
+function Row({ label, value }: { label: string; value: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 py-2 sm:grid-cols-3">
+      <dt className="text-sm font-medium text-gray-600">{label}</dt>
+      <dd className="text-sm sm:col-span-2 whitespace-pre-line">{value || <span className="text-gray-500">—</span>}</dd>
+    </div>
+  );
+}
+
+export default async function ChildPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ added?: string }> }) {
+  const { id } = await params;
+  const { added } = await searchParams;
+  const user = await requireUser();
+  const child = await db.child.findFirst({
+    where: { id, settingId: user.settingId },
+    include: { keyPerson: true, contacts: { orderBy: { sortOrder: "asc" } } },
+  });
+  if (!child) notFound();
+  const parents = child.contacts.filter((c) => c.isParentCarer);
+  const emergency = child.contacts.filter((c) => c.isEmergencyContact);
+  const missing = [
+    parents.length === 0 && "a parent or carer",
+    emergency.length === 0 && "an emergency contact",
+    !child.contacts.some((c) => c.canCollect) && "someone allowed to collect",
+  ].filter(Boolean);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{child.firstName} {child.lastName}</h1>
+        <Link className="btn-secondary" href={`/children/${child.id}/edit`}>Edit details</Link>
+      </div>
+      {added && <p role="status" className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900">Child added. Now add their parents or carers and emergency contacts.</p>}
+      {missing.length > 0 && (
+        <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          Still needed for this child&apos;s record: {missing.join(", ")}.
+        </p>
+      )}
+
+      <section className="card">
+        <h2 className="mb-2 text-lg font-semibold">Details</h2>
+        <dl className="divide-y divide-gray-100">
+          <Row label="Date of birth" value={formatDate(child.dateOfBirth)} />
+          <Row label="Home address" value={child.homeAddress} />
+          <Row label="Normally lives with" value={child.livesWith} />
+          <Row label="Key person" value={child.keyPerson?.name} />
+          <Row label="Start date" value={formatDate(child.startDate)} />
+          {child.leftDate && <Row label="Leaving date" value={formatDate(child.leftDate)} />}
+          <Row label="Allergies" value={child.allergies && <span className="font-semibold text-red-700">{child.allergies}</span>} />
+          <Row label="Dietary requirements" value={child.dietaryRequirements} />
+          <Row label="Medical needs" value={child.healthNotes} />
+          <Row label="Collection password" value={child.collectionPassword ? "Set" : ""} />
+        </dl>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-4 text-lg font-semibold">Parents, carers and contacts</h2>
+        {child.contacts.length === 0 ? (
+          <p className="mb-4 text-sm text-gray-700">No contacts yet.</p>
+        ) : (
+          <ul className="mb-6 divide-y divide-gray-100">
+            {child.contacts.map((c) => (
+              <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                <div className="text-sm">
+                  <p className="font-semibold">{c.name} <span className="font-normal text-gray-600">— {c.relationship}</span></p>
+                  <p>{c.phone}{c.email && ` · ${c.email}`}</p>
+                  {c.address && <p className="text-gray-700">{c.address}</p>}
+                  <p className="mt-1 flex flex-wrap gap-1">
+                    {c.isParentCarer && <Tag>Parent/carer</Tag>}
+                    {c.hasParentalResponsibility && <Tag>Parental responsibility</Tag>}
+                    {!c.hasLegalContact && <Tag warn>No legal contact</Tag>}
+                    {c.isEmergencyContact && <Tag>Emergency contact</Tag>}
+                    {c.canCollect && <Tag>Can collect</Tag>}
+                  </p>
+                </div>
+                <form action={deleteContact.bind(null, c.id)}>
+                  <button className="btn-danger" type="submit" aria-label={`Remove ${c.name}`}>Remove</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+        <h3 className="mb-3 text-base font-semibold">Add a contact</h3>
+        <ContactForm action={addContact.bind(null, child.id)} />
+      </section>
+    </div>
+  );
+}
+
+function Tag({ children, warn }: { children: React.ReactNode; warn?: boolean }) {
+  return <span className={`rounded px-2 py-0.5 text-xs font-medium ${warn ? "bg-red-50 text-red-800" : "bg-gray-100 text-gray-800"}`}>{children}</span>;
+}

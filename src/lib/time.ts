@@ -1,0 +1,69 @@
+// All dates are shown and grouped in UK local time (Europe/London),
+// and stored in the database as UTC instants.
+export const TZ = "Europe/London";
+
+function parts(date: Date) {
+  const p = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (t: string) => Number(p.find((x) => x.type === t)?.value);
+  return { y: get("year"), m: get("month"), d: get("day"), h: get("hour"), min: get("minute"), s: get("second") };
+}
+
+/** Local calendar day as YYYY-MM-DD. */
+export function localDay(date: Date = new Date()): string {
+  const { y, m, d } = parts(date);
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+/** A YYYY-MM-DD string as the Date Prisma expects for a @db.Date column. */
+export function dayToDate(day: string): Date {
+  return new Date(`${day}T00:00:00.000Z`);
+}
+
+export function isValidDay(day: string | undefined | null): day is string {
+  return !!day && /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(dayToDate(day).getTime());
+}
+
+/** Convert a local day + HH:mm (UK time) to a UTC instant. */
+export function localDateTime(day: string, time: string): Date {
+  const [y, m, d] = day.split("-").map(Number);
+  const [h, min] = time.split(":").map(Number);
+  const guess = Date.UTC(y, m - 1, d, h, min);
+  const p = parts(new Date(guess));
+  const offset = Date.UTC(p.y, p.m - 1, p.d, p.h, p.min) - guess;
+  return new Date(guess - offset);
+}
+
+export function formatTime(date: Date | null | undefined): string {
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+}
+
+export function formatDay(day: Date | string): string {
+  const d = typeof day === "string" ? dayToDate(day) : day;
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(d);
+}
+
+export function formatDate(day: Date | null | undefined): string {
+  if (!day) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", day: "2-digit", month: "2-digit", year: "numeric" }).format(day);
+}
+
+/** Minutes between two instants, rounded down. */
+export function minutesBetween(a: Date, b: Date): number {
+  return Math.max(0, Math.floor((b.getTime() - a.getTime()) / 60000));
+}
+
+export function formatDuration(mins: number): string {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${h}h ${String(m).padStart(2, "0")}m`;
+}

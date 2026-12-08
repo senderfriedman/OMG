@@ -27,7 +27,6 @@ model Setting {
   users              User[]
   children           Child[]
   attendance         Attendance[]
-  staffAttendance    StaffAttendance[]
 }
 
 model User {
@@ -43,7 +42,6 @@ model User {
 
   sessions        Session[]
   keyChildren     Child[]   @relation("KeyPerson")
-  staffAttendance StaffAttendance[]
   signedIn        Attendance[] @relation("SignedInBy")
   signedOut       Attendance[] @relation("SignedOutBy")
 }
@@ -130,16 +128,3 @@ model Attendance {
   @@index([childId, day])
 }
 
-// Adults on duty — needed to check ratios.
-model StaffAttendance {
-  id        String    @id @default(cuid())
-  settingId String
-  setting   Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  day       DateTime  @db.Date
-  startAt   DateTime
-  endAt     DateTime?
-
-  @@index([settingId, day])
-}

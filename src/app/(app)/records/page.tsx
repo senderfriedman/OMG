@@ -12,10 +12,11 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   const dayStr = isValidDay(requested) ? requested : localDay();
   const day = dayToDate(dayStr);
 
-  const [attendance, duty] = await Promise.all([
-    db.attendance.findMany({ where: { settingId: user.settingId, day }, include: { child: true }, orderBy: [{ child: { firstName: "asc" } }, { signInAt: "asc" }] }),
-    db.staffAttendance.findMany({ where: { settingId: user.settingId, day }, include: { user: true }, orderBy: { startAt: "asc" } }),
-  ]);
+  const attendance = await db.attendance.findMany({
+    where: { settingId: user.settingId, day },
+    include: { child: true },
+    orderBy: [{ child: { firstName: "asc" } }, { signInAt: "asc" }],
+  });
 
   const prev = new Date(day); prev.setUTCDate(prev.getUTCDate() - 1);
   const next = new Date(day); next.setUTCDate(next.getUTCDate() + 1);
@@ -73,19 +74,6 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
               </tbody>
             </table>
           </div>
-        )}
-      </section>
-
-      <section className="card">
-        <h2 className="mb-2 text-lg font-semibold">Adults on duty</h2>
-        {duty.length === 0 ? (
-          <p className="text-sm">No adults were recorded as on duty.</p>
-        ) : (
-          <ul className="text-sm">
-            {duty.map((d) => (
-              <li key={d.id}>{d.user.name} ({d.user.role === "OWNER" ? "Childminder" : "Assistant"}): {formatTime(d.startAt)}–{d.endAt ? formatTime(d.endAt) : "not ended"}</li>
-            ))}
-          </ul>
         )}
       </section>
     </div>

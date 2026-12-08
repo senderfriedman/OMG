@@ -14,10 +14,7 @@ statutory framework for childminders requires for daily running.
   contacts, people allowed to collect, and an optional collection password.
 - **Register** — sign children in and out with times; who dropped off and who
   collected. Releasing a child to someone not on their collection list needs a
-  confirmation and is flagged in the record. Adults start and end duty.
-- **Ratio check** — warns live when the children present exceed EYFS
-  childminder ratios for the adults on duty (6 under 8, of whom 3 young
-  children, of whom 1 under 1, per adult). See `src/lib/ratios.ts`.
+  confirmation and is flagged in the record.
 - **Daily records** — the EYFS daily record (children present, hours of
   attendance, key person) for any date, printable. The owner can correct an
   entry; the reason is kept with the record.
@@ -25,9 +22,13 @@ statutory framework for childminders requires for daily running.
 Planned next: medicines (permission and administration records) and
 accidents/injuries/first aid (with the 14-day Ofsted notification reminder).
 
-> The EYFS rules here were written without access to gov.uk. Before release,
-> check `src/lib/ratios.ts` and the child-record fields against the
-> framework version in force (September 2026 edition).
+Not included by design: staff clock-in/out and a ratio check. EYFS requires
+ratios to be met but not a record of staff hours, so childminders manage
+ratios themselves.
+
+> The EYFS requirements here were checked without access to gov.uk. Before
+> release, check the child-record fields against the framework version in
+> force (September 2026 edition).
 
 ## Running locally
 
@@ -38,7 +39,7 @@ cp .env.example .env          # set DATABASE_URL; ALLOW_SIGNUP="true" for local 
 npm install
 npx prisma migrate deploy
 npm run dev                   # http://localhost:3000
-npm test                      # ratio and time rules
+npm test                      # time-zone rules
 ```
 
 All times are UK local time (Europe/London).

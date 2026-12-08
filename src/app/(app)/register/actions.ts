@@ -76,22 +76,3 @@ export async function signOutChild(attendanceId: string, _: RowState, formData: 
   revalidatePath("/register");
   return {};
 }
-
-export async function startDuty(userId: string) {
-  const user = await requireUser();
-  const staff = await db.user.findFirst({ where: { id: userId, settingId: user.settingId, active: true } });
-  if (!staff) return;
-  const day = dayToDate(localDay());
-  const open = await db.staffAttendance.findFirst({ where: { userId, day, endAt: null } });
-  if (open) return;
-  await db.staffAttendance.create({ data: { settingId: user.settingId, userId, day, startAt: new Date() } });
-  revalidatePath("/register");
-}
-
-export async function endDuty(staffAttendanceId: string) {
-  const user = await requireUser();
-  const rec = await db.staffAttendance.findFirst({ where: { id: staffAttendanceId, settingId: user.settingId, endAt: null } });
-  if (!rec) return;
-  await db.staffAttendance.update({ where: { id: rec.id }, data: { endAt: new Date() } });
-  revalidatePath("/register");
-}

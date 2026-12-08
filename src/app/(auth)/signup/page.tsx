@@ -4,7 +4,7 @@ import { SignupForm } from "./SignupForm";
 export const dynamic = "force-dynamic";
 
 export default function SignupPage() {
-  if (process.env.ALLOW_SIGNUP !== "true") notFound();
+  if (!process.env.SIGNUP_CODE) notFound();
   return (
     <>
       <h1 className="mb-1 text-xl font-semibold">Create your setting account</h1>

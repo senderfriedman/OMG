@@ -42,7 +42,7 @@ ratios themselves.
 Requires Node 20+ and PostgreSQL.
 
 ```bash
-cp .env.example .env          # set DATABASE_URL; ALLOW_SIGNUP="true" for local use
+cp .env.example .env          # set DATABASE_URL and a SIGNUP_CODE for local use
 npm install
 npx prisma migrate deploy
 npm run dev                   # http://localhost:3000
@@ -50,6 +50,23 @@ npm test                      # time-zone rules
 ```
 
 All times are UK local time (Europe/London).
+
+## Deploying
+
+Any Node host with PostgreSQL works. Keep the database in the UK or EU.
+
+- Build command: `npm run build`
+- Start command: `npm start` (applies database migrations, then starts on `$PORT`)
+- Environment variables: `DATABASE_URL`, and `SIGNUP_CODE` only while new
+  settings are being onboarded (leave it unset to turn sign-up off).
+
+## Security
+
+- Each setting's data is scoped by `settingId` on every query.
+- Passwords hashed with bcrypt; sessions are random tokens stored hashed,
+  sent as an HTTP-only cookie (secure in production), 7-day expiry.
+- Sign-in is locked for 15 minutes after 5 failed attempts for an email.
+- Security headers on every response; pages are marked noindex.
 
 ## Tech
 

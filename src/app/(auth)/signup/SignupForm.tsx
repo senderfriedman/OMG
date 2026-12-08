@@ -5,6 +5,7 @@ import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
 
 const fields: [string, string, string, boolean, string?][] = [
+  ["signupCode", "Sign-up code from OMG", "text", true, "off"],
   ["settingName", "Setting name", "text", true],
   ["address", "Setting address", "text", true, "street-address"],
   ["phone", "Setting phone number", "tel", true, "tel"],

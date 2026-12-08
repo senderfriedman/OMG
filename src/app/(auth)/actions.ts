@@ -6,13 +6,23 @@ import { createSession, destroySession, hashPassword, verifyPassword } from "@/l
 
 export type FormState = { error?: string };
 
+const MAX_FAILED = 5;
+const LOCK_MINUTES = 15;
+
 export async function login(_: FormState, formData: FormData): Promise<FormState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const since = new Date(Date.now() - LOCK_MINUTES * 60_000);
+  const failures = await db.loginAttempt.count({ where: { email, createdAt: { gte: since } } });
+  if (failures >= MAX_FAILED) {
+    return { error: `Too many failed attempts. Please wait ${LOCK_MINUTES} minutes and try again.` };
+  }
   const user = await db.user.findUnique({ where: { email } });
   if (!user || !user.active || !(await verifyPassword(password, user.passwordHash))) {
+    await db.loginAttempt.create({ data: { email } });
     return { error: "Email or password is incorrect." };
   }
+  await db.loginAttempt.deleteMany({ where: { email } });
   await createSession(user.id);
   redirect("/register");
 }
@@ -28,7 +38,9 @@ const signupSchema = z.object({
 });
 
 export async function signup(_: FormState, formData: FormData): Promise<FormState> {
-  if (process.env.ALLOW_SIGNUP !== "true") return { error: "New accounts are created by OMG. Please contact us." };
+  const code = process.env.SIGNUP_CODE;
+  if (!code) return { error: "New accounts are created by OMG. Please contact us." };
+  if (String(formData.get("signupCode") ?? "").trim() !== code) return { error: "The sign-up code is not correct. Please check it with OMG." };
   const parsed = signupSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;

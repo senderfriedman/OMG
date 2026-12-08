@@ -227,3 +227,12 @@ model Accident {
   @@index([settingId, occurredAt])
   @@index([childId])
 }
+
+// Failed sign-in attempts, used to slow down password guessing.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}

@@ -53,7 +53,11 @@ All times are UK local time (Europe/London).
 
 ## Deploying
 
-Any Node host with PostgreSQL works. Keep the database in the UK or EU.
+`render.yaml` is a Render Blueprint that creates the app and database in
+Frankfurt (EU): in Render choose New > Blueprint and select this repository.
+It deploys from `main`.
+
+Any other Node host with PostgreSQL also works. Keep the database in the UK or EU.
 
 - Build command: `npm run build`
 - Start command: `npm start` (applies database migrations, then starts on `$PORT`)

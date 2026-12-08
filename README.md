@@ -19,8 +19,15 @@ statutory framework for childminders requires for daily running.
   attendance, key person) for any date, printable. The owner can correct an
   entry; the reason is kept with the record.
 
-Planned next: medicines (permission and administration records) and
-accidents/injuries/first aid (with the 14-day Ofsted notification reminder).
+- **Medicines** — the parent's written permission for each medicine (who gave
+  it, when and how), then a record each time a dose is given and when the
+  parent was told. Doses can only be recorded against an active permission.
+- **Accidents and injuries** — what happened, the injury and the first aid
+  given, and when the parent was told. Serious incidents are flagged for
+  Ofsted notification (deadline 14 days after the incident) and the local
+  child protection agency, with the dates notified recorded.
+- **Reminders** — the register shows any medicine doses or accidents where the
+  parent has not yet been told.
 
 Not included by design: staff clock-in/out and a ratio check. EYFS requires
 ratios to be met but not a record of staff hours, so childminders manage

@@ -8,6 +8,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const links = [
     { href: "/register", label: "Register" },
     { href: "/children", label: "Children" },
+    { href: "/medicines", label: "Medicines" },
+    { href: "/accidents", label: "Accidents" },
     { href: "/records", label: "Daily records" },
     ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff" }] : []),
   ];

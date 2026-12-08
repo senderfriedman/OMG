@@ -27,6 +27,9 @@ model Setting {
   users              User[]
   children           Child[]
   attendance         Attendance[]
+  medicinePermissions MedicinePermission[]
+  medicineDoses      MedicineDose[]
+  accidents          Accident[]
 }
 
 model User {
@@ -44,6 +47,11 @@ model User {
   keyChildren     Child[]   @relation("KeyPerson")
   signedIn        Attendance[] @relation("SignedInBy")
   signedOut       Attendance[] @relation("SignedOutBy")
+  medicinePermissionsRecorded MedicinePermission[]
+  medicineDosesGiven          MedicineDose[] @relation("GivenBy")
+  medicineDosesInformed       MedicineDose[] @relation("DoseInformedBy")
+  accidentsRecorded           Accident[] @relation("AccidentRecordedBy")
+  accidentsInformed           Accident[] @relation("AccidentInformedBy")
 }
 
 model Session {
@@ -79,6 +87,9 @@ model Child {
 
   contacts            Contact[]
   attendance          Attendance[]
+  medicinePermissions MedicinePermission[]
+  medicineDoses       MedicineDose[]
+  accidents           Accident[]
 
   @@index([settingId])
 }
@@ -128,3 +139,91 @@ model Attendance {
   @@index([childId, day])
 }
 
+
+enum InformMethod {
+  IN_PERSON
+  PHONE
+  MESSAGE
+}
+
+// EYFS: written permission from the parent for each particular medicine.
+model MedicinePermission {
+  id              String    @id @default(cuid())
+  settingId       String
+  setting         Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId         String
+  child           Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  medicineName    String
+  prescribed      Boolean
+  dosage          String    // amount and how to give it
+  whenToGive      String    // times or circumstances
+  startDate       DateTime  @db.Date
+  endDate         DateTime? @db.Date
+  parentName      String    // parent/carer who gave written permission
+  permissionDate  DateTime  @db.Date
+  permissionForm  String    // how the written permission was given, e.g. signed form, email
+  notes           String    @default("")
+  recordedById    String?
+  recordedBy      User?     @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime  @default(now())
+  endedAt         DateTime? // permission withdrawn or course finished
+
+  doses           MedicineDose[]
+
+  @@index([settingId])
+  @@index([childId])
+}
+
+// EYFS: written record each time a medicine is administered; parent informed same day.
+model MedicineDose {
+  id               String        @id @default(cuid())
+  settingId        String
+  setting          Setting       @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId          String
+  child            Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+  permissionId     String
+  permission       MedicinePermission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  givenAt          DateTime
+  dose             String
+  notes            String        @default("")
+  givenById        String?
+  givenBy          User?         @relation("GivenBy", fields: [givenById], references: [id], onDelete: SetNull)
+  parentInformedAt DateTime?
+  parentInformedHow InformMethod?
+  parentInformedById String?
+  parentInformedBy User?         @relation("DoseInformedBy", fields: [parentInformedById], references: [id], onDelete: SetNull)
+  createdAt        DateTime      @default(now())
+
+  @@index([settingId, givenAt])
+  @@index([permissionId])
+}
+
+// EYFS: written record of accidents or injuries and first aid treatment;
+// parent informed same day; serious incidents notified to Ofsted (within 14 days)
+// and to local child protection agencies.
+model Accident {
+  id                  String        @id @default(cuid())
+  settingId           String
+  setting             Setting       @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId             String
+  child               Child         @relation(fields: [childId], references: [id], onDelete: Cascade)
+  occurredAt          DateTime
+  location            String
+  whatHappened        String
+  injury              String
+  firstAid            String
+  recordedById        String?
+  recordedBy          User?         @relation("AccidentRecordedBy", fields: [recordedById], references: [id], onDelete: SetNull)
+  parentInformedAt    DateTime?
+  parentInformedHow   InformMethod?
+  parentInformedById  String?
+  parentInformedBy    User?         @relation("AccidentInformedBy", fields: [parentInformedById], references: [id], onDelete: SetNull)
+  serious             Boolean       @default(false)
+  ofstedNotifiedAt    DateTime?
+  ofstedReference     String        @default("")
+  agencyNotifiedAt    DateTime?     // local child protection agencies
+  createdAt           DateTime      @default(now())
+
+  @@index([settingId, occurredAt])
+  @@index([childId])
+}

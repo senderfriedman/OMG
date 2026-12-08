@@ -18,13 +18,15 @@ export default async function RegisterPage() {
   const today = localDay();
   const day = dayToDate(today);
 
-  const [children, attendance] = await Promise.all([
+  const [children, attendance, dosesToTell, accidentsToTell] = await Promise.all([
     db.child.findMany({
       where: { settingId: user.settingId, OR: [{ leftDate: null }, { leftDate: { gte: day } }], AND: [{ OR: [{ startDate: null }, { startDate: { lte: day } }] }] },
       include: { contacts: { where: { canCollect: true }, orderBy: { sortOrder: "asc" } } },
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
     }),
     db.attendance.findMany({ where: { settingId: user.settingId, day }, orderBy: { signInAt: "asc" } }),
+    db.medicineDose.count({ where: { settingId: user.settingId, parentInformedAt: null } }),
+    db.accident.count({ where: { settingId: user.settingId, parentInformedAt: null } }),
   ]);
 
   const present = attendance.filter((a) => !a.signOutAt);
@@ -35,6 +37,15 @@ export default async function RegisterPage() {
         <h1 className="text-2xl font-semibold">Register</h1>
         <p className="text-gray-700">{formatDay(today)}</p>
       </div>
+
+      {(dosesToTell > 0 || accidentsToTell > 0) && (
+        <section role="status" className="card border-amber-300 bg-amber-50 text-sm text-amber-900">
+          <strong>Parents still to be told:</strong>{" "}
+          {dosesToTell > 0 && <Link className="underline" href="/medicines">{dosesToTell} medicine dose(s)</Link>}
+          {dosesToTell > 0 && accidentsToTell > 0 && " · "}
+          {accidentsToTell > 0 && <Link className="underline" href="/accidents">{accidentsToTell} accident(s) or injuries</Link>}
+        </section>
+      )}
 
       <section aria-labelledby="children-h" className="card">
         <h2 id="children-h" className="text-lg font-semibold">Children</h2>

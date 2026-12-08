@@ -67,3 +67,20 @@ export function formatDuration(mins: number): string {
   const m = mins % 60;
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
+
+/** Parse a datetime-local value (YYYY-MM-DDTHH:mm, UK time) to a UTC instant. */
+export function parseLocalInput(value: string): Date | null {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(value.trim());
+  if (!m || !isValidDay(m[1])) return null;
+  return localDateTime(m[1], m[2]);
+}
+
+/** Current UK time as a datetime-local value. */
+export function nowLocalInput(): string {
+  return `${localDay()}T${formatTime(new Date())}`;
+}
+
+export function formatDateTime(date: Date | null | undefined): string {
+  if (!date) return "";
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
+}

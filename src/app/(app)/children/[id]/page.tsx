@@ -21,7 +21,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
   const user = await requireUser();
   const child = await db.child.findFirst({
     where: { id, settingId: user.settingId },
-    include: { keyPerson: true, contacts: { orderBy: { sortOrder: "asc" } } },
+    include: { keyPerson: true, contacts: { orderBy: { sortOrder: "asc" } }, _count: { select: { medicinePermissions: true, accidents: true } } },
   });
   if (!child) notFound();
   const parents = child.contacts.filter((c) => c.isParentCarer);
@@ -59,6 +59,18 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
           <Row label="Medical needs" value={child.healthNotes} />
           <Row label="Collection password" value={child.collectionPassword ? "Set" : ""} />
         </dl>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-3 text-lg font-semibold">Medicines and accidents</h2>
+        <div className="flex flex-wrap gap-2">
+          <Link className="btn-secondary" href={`/medicines/new?child=${child.id}`}>Add medicine permission</Link>
+          <Link className="btn-secondary" href={`/accidents/new?child=${child.id}`}>Record accident or injury</Link>
+        </div>
+        <p className="mt-3 text-sm text-gray-700">
+          {child._count.medicinePermissions} medicine permission(s) and {child._count.accidents} accident record(s) on file —
+          see <Link className="text-teal-800 underline" href="/medicines?show=all">Medicines</Link> and <Link className="text-teal-800 underline" href="/accidents">Accidents</Link>.
+        </p>
       </section>
 
       <section className="card">

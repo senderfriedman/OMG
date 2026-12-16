@@ -12,7 +12,7 @@ export default async function CorrectPage({ params }: { params: Promise<{ id: st
   if (!rec) notFound();
   return (
     <div className="card max-w-2xl">
-      <h1 className="text-2xl font-semibold">Correct attendance record</h1>
+      <h1 className="text-2xl font-extrabold">Correct attendance record</h1>
       <p className="mb-6 text-sm text-gray-700">{rec.child.firstName} {rec.child.lastName} · {formatDay(rec.day)}. The reason is kept with the record.</p>
       <CorrectForm
         action={correctAttendance.bind(null, rec.id)}

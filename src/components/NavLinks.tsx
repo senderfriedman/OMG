@@ -2,10 +2,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function NavLinks({ links }: { links: { href: string; label: string }[] }) {
+export function NavLinks({ links }: { links: { href: string; label: string; icon: string }[] }) {
   const path = usePathname();
   return (
-    <nav aria-label="Main" className="flex flex-wrap gap-1">
+    <nav aria-label="Main" className="flex flex-wrap gap-1.5">
       {links.map((l) => {
         const active = path === l.href || path.startsWith(l.href + "/");
         return (
@@ -13,8 +13,11 @@ export function NavLinks({ links }: { links: { href: string; label: string }[] }
             key={l.href}
             href={l.href}
             aria-current={active ? "page" : undefined}
-            className={`rounded-md px-3 py-2 text-sm font-medium ${active ? "bg-teal-50 text-teal-900" : "text-gray-700 hover:bg-gray-100"}`}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold transition ${
+              active ? "bg-violet-600 text-white shadow-[0_3px_0_#5b21b6]" : "text-[#4a4560] hover:bg-amber-100"
+            }`}
           >
+            <span aria-hidden="true">{l.icon}</span>
             {l.label}
           </Link>
         );

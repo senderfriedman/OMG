@@ -1,4 +1,5 @@
 import { requireUser } from "@/lib/auth";
+import { PageTitle } from "@/components/PageTitle";
 import { db } from "@/lib/db";
 import { dayToDate, formatDay, formatTime, localDay } from "@/lib/time";
 import { ChildRow } from "./ChildRow";
@@ -34,7 +35,7 @@ export default async function RegisterPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Register</h1>
+        <PageTitle icon="📋">Register</PageTitle>
         <p className="text-gray-700">{formatDay(today)}</p>
       </div>
 
@@ -48,12 +49,12 @@ export default async function RegisterPage() {
       )}
 
       <section aria-labelledby="children-h" className="card">
-        <h2 id="children-h" className="text-lg font-semibold">Children</h2>
+        <h2 id="children-h" className="text-lg font-extrabold">Children</h2>
         <p className="text-sm text-gray-600"><strong>{present.length}</strong> here now. Leave the time blank to use the current time.</p>
         {children.length === 0 ? (
-          <p className="mt-3 text-sm">No children yet. <Link className="text-teal-800 underline" href="/children/new">Add a child</Link>.</p>
+          <p className="mt-3 text-sm">No children yet. <Link className="text-violet-800 underline" href="/children/new">Add a child</Link>.</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-[#f3ebdf]">
             {children.map((c) => {
               const mine = attendance.filter((a) => a.childId === c.id);
               const open = mine.find((a) => !a.signOutAt);

@@ -29,7 +29,7 @@ export function ContactForm({ action }: { action: (s: FormState, d: FormData) =>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {checks.map(([name, label, def]) => (
             <label key={name} className="flex min-h-10 items-center gap-2 text-sm">
-              <input type="checkbox" name={name} defaultChecked={def} className="h-5 w-5 accent-teal-700" /> {label}
+              <input type="checkbox" name={name} defaultChecked={def} className="h-5 w-5 accent-violet-600" /> {label}
             </label>
           ))}
         </div>

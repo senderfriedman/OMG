@@ -22,7 +22,7 @@ export function AccidentForm({ childrenList, childId, now }: { childrenList: { i
       <div className="sm:col-span-2"><label className="label" htmlFor="injury">Injury</label><textarea className="input" id="injury" name="injury" rows={2} required /></div>
       <div className="sm:col-span-2"><label className="label" htmlFor="firstAid">First aid given</label><textarea className="input" id="firstAid" name="firstAid" rows={2} required /></div>
       <label className="flex items-start gap-2 text-sm sm:col-span-2">
-        <input type="checkbox" name="serious" className="mt-0.5 h-5 w-5 accent-teal-700" />
+        <input type="checkbox" name="serious" className="mt-0.5 h-5 w-5 accent-violet-600" />
         <span>Serious accident, illness or injury — must be reported to Ofsted (within 14 days) and to the local child protection agency</span>
       </label>
       <div className="sm:col-span-2"><SubmitButton pending={pending}>Save record</SubmitButton></div>

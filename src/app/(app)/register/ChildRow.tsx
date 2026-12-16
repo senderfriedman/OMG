@@ -3,6 +3,7 @@ import { useActionForm } from "@/components/useActionForm";
 import { useState } from "react";
 import { signInChild, signOutChild, type RowState } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
+import { Avatar } from "@/components/Avatar";
 
 type Props = {
   child: { id: string; name: string; age: string; allergies: string };
@@ -18,16 +19,19 @@ export function ChildRow({ child, open, sessionsToday, collectors }: Props) {
   const idp = `r-${child.id}`;
 
   return (
-    <li className="py-4">
+    <li className="py-4 first:pt-2">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="font-semibold">
-            {child.name} <span className="text-sm font-normal text-gray-600">· {child.age}</span>
+        <div className="flex min-w-0 gap-3">
+          <Avatar id={child.id} name={child.name} />
+          <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-2 font-extrabold">
+            {child.name} <span className="text-sm font-semibold text-gray-600">{child.age}</span>
+            {open ? <span className="pill bg-emerald-100 text-emerald-800">Here</span> : sessionsToday.length ? <span className="pill bg-sky-100 text-sky-800">Gone home</span> : <span className="pill bg-gray-100 text-gray-700">Not arrived</span>}
           </p>
-          {child.allergies && <p className="text-sm font-semibold text-red-700">Allergies: {child.allergies}</p>}
+          {child.allergies && <p className="mt-0.5"><span className="pill bg-rose-100 text-rose-800">⚠️ Allergies: {child.allergies}</span></p>}
           <p className="text-sm text-gray-700">
             {open ? (
-              <span className="font-medium text-teal-800">Here since {open.signInAt} (dropped off by {open.droppedOffBy})</span>
+              <span className="font-medium text-violet-800">Here since {open.signInAt} (dropped off by {open.droppedOffBy})</span>
             ) : sessionsToday.length ? (
               <>
                 Left —{" "}
@@ -40,9 +44,10 @@ export function ChildRow({ child, open, sessionsToday, collectors }: Props) {
                 ))}
               </>
             ) : (
-              "Not arrived"
+              "Not arrived yet"
             )}
           </p>
+          </div>
         </div>
 
         <form action={formAction} onSubmit={onSubmit} className="flex flex-wrap items-end gap-2">
@@ -68,7 +73,7 @@ export function ChildRow({ child, open, sessionsToday, collectors }: Props) {
                     <input className="input w-48" id={`${idp}-other`} name="otherCollector" required />
                   </div>
                   <label className="flex min-h-10 max-w-xs items-center gap-2 text-sm">
-                    <input type="checkbox" name="confirmed" className="h-5 w-5 accent-teal-700" />
+                    <input type="checkbox" name="confirmed" className="h-5 w-5 accent-violet-600" />
                     Checked with the parent or the collection password
                   </label>
                 </>

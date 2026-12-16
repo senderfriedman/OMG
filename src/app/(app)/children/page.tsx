@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/time";
+import { Avatar } from "@/components/Avatar";
 
 function age(dob: Date) {
   const now = new Date();
@@ -21,7 +23,7 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Children</h1>
+        <PageTitle icon="🧸">Children</PageTitle>
         <div className="flex gap-2">
           <Link className="btn-secondary" href={showLeft ? "/children" : "/children?show=all"}>
             {showLeft ? "Hide children who have left" : "Show children who have left"}
@@ -34,23 +36,25 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
       ) : (
         <div className="card overflow-x-auto p-0 sm:p-0">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+            <thead className="bg-amber-50">
               <tr>
                 <th className="th">Name</th><th className="th">Date of birth</th><th className="th">Age</th>
                 <th className="th">Key person</th><th className="th">Allergies</th><th className="th">Contacts</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-[#f3ebdf]">
               {children.map((c) => (
                 <tr key={c.id}>
                   <td className="td font-medium">
-                    <Link className="text-teal-800 underline" href={`/children/${c.id}`}>{c.firstName} {c.lastName}</Link>
+                    <span className="flex items-center gap-3"><Avatar size="sm" id={c.id} name={`${c.firstName} ${c.lastName}`} /><span>
+                    <Link className="text-violet-800 underline" href={`/children/${c.id}`}>{c.firstName} {c.lastName}</Link>
                     {c.leftDate && <span className="ml-2 text-xs text-gray-600">(left {formatDate(c.leftDate)})</span>}
+                    </span></span>
                   </td>
                   <td className="td">{formatDate(c.dateOfBirth)}</td>
                   <td className="td">{age(c.dateOfBirth)}</td>
                   <td className="td">{c.keyPerson?.name ?? <span className="text-amber-700">Not assigned</span>}</td>
-                  <td className="td">{c.allergies ? <span className="font-semibold text-red-700">{c.allergies}</span> : "None recorded"}</td>
+                  <td className="td">{c.allergies ? <span className="pill bg-rose-100 text-rose-800">⚠️ {c.allergies}</span> : "None recorded"}</td>
                   <td className="td">{c._count.contacts === 0 ? <span className="text-amber-700">None — add contacts</span> : c._count.contacts}</td>
                 </tr>
               ))}

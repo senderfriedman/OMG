@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/time";
@@ -15,13 +16,13 @@ export default async function AccidentsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Accidents and injuries</h1>
+        <PageTitle icon="🩹">Accidents and injuries</PageTitle>
         <Link className="btn-primary" href="/accidents/new">Record accident or injury</Link>
       </div>
 
       {todo.length > 0 && (
         <section className="card border-amber-300 bg-amber-50">
-          <h2 className="text-lg font-semibold text-amber-900">Still to do</h2>
+          <h2 className="text-lg font-extrabold text-amber-900">Still to do</h2>
           <ul className="mt-2 list-disc pl-5 text-sm">
             {todo.map((a) => {
               const items = [
@@ -31,7 +32,7 @@ export default async function AccidentsPage() {
               ].filter(Boolean);
               return (
                 <li key={a.id}>
-                  <Link className="text-teal-800 underline" href={`/accidents/${a.id}`}>{a.child.firstName} {a.child.lastName}, {formatDateTime(a.occurredAt)}</Link>: {items.join("; ")}
+                  <Link className="text-violet-800 underline" href={`/accidents/${a.id}`}>{a.child.firstName} {a.child.lastName}, {formatDateTime(a.occurredAt)}</Link>: {items.join("; ")}
                 </li>
               );
             })}
@@ -44,14 +45,14 @@ export default async function AccidentsPage() {
       ) : (
         <div className="card overflow-x-auto p-0 sm:p-0">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50"><tr><th className="th">When</th><th className="th">Child</th><th className="th">Injury</th><th className="th">Parent informed</th><th className="th">Serious</th></tr></thead>
-            <tbody className="divide-y divide-gray-100">
+            <thead className="bg-amber-50"><tr><th className="th">When</th><th className="th">Child</th><th className="th">Injury</th><th className="th">Parent informed</th><th className="th">Serious</th></tr></thead>
+            <tbody className="divide-y divide-[#f3ebdf]">
               {accidents.map((a) => (
                 <tr key={a.id}>
-                  <td className="td"><Link className="text-teal-800 underline" href={`/accidents/${a.id}`}>{formatDateTime(a.occurredAt)}</Link></td>
+                  <td className="td"><Link className="text-violet-800 underline" href={`/accidents/${a.id}`}>{formatDateTime(a.occurredAt)}</Link></td>
                   <td className="td font-medium">{a.child.firstName} {a.child.lastName}</td>
                   <td className="td">{a.injury}</td>
-                  <td className="td">{a.parentInformedAt ? "Yes" : <span className="font-semibold text-amber-800">Not yet</span>}</td>
+                  <td className="td">{a.parentInformedAt ? "Yes" : <span className="font-extrabold text-amber-800">Not yet</span>}</td>
                   <td className="td">{a.serious ? (a.ofstedNotifiedAt ? "Yes — Ofsted notified" : "Yes") : "No"}</td>
                 </tr>
               ))}

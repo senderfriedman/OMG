@@ -20,8 +20,8 @@ export function PermissionForm({ childrenList, childId, today }: { childrenList:
       <fieldset>
         <legend className="label">Prescribed?</legend>
         <div className="flex gap-6">
-          <label className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="prescribed" value="yes" className="h-5 w-5 accent-teal-700" required /> Yes</label>
-          <label className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="prescribed" value="no" className="h-5 w-5 accent-teal-700" /> No</label>
+          <label className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="prescribed" value="yes" className="h-5 w-5 accent-violet-600" required /> Yes</label>
+          <label className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="prescribed" value="no" className="h-5 w-5 accent-violet-600" /> No</label>
         </div>
       </fieldset>
       <div><label className="label" htmlFor="dosage">Dose and how to give it</label><input className="input" id="dosage" name="dosage" placeholder="e.g. 5ml by mouth" required /></div>
@@ -33,7 +33,7 @@ export function PermissionForm({ childrenList, childId, today }: { childrenList:
       <div className="sm:col-span-2"><label className="label" htmlFor="permissionForm">How the written permission was given</label><input className="input" id="permissionForm" name="permissionForm" placeholder="e.g. Signed medicine form, email, text message" required /></div>
       <div className="sm:col-span-2"><label className="label" htmlFor="notes">Notes (optional)</label><textarea className="input" id="notes" name="notes" rows={2} /></div>
       <label className="flex min-h-10 items-center gap-2 text-sm sm:col-span-2">
-        <input type="checkbox" name="written" className="h-5 w-5 accent-teal-700" /> I have the parent&apos;s written permission for this medicine
+        <input type="checkbox" name="written" className="h-5 w-5 accent-violet-600" /> I have the parent&apos;s written permission for this medicine
       </label>
       <div className="sm:col-span-2"><SubmitButton pending={pending}>Save permission</SubmitButton></div>
     </form>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { dayToDate, formatDay, formatDuration, formatTime, isValidDay, localDay, minutesBetween } from "@/lib/time";
@@ -25,7 +26,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Daily records</h1>
+        <PageTitle icon="📅">Daily records</PageTitle>
         <form className="flex flex-wrap items-end gap-2">
           <Link className="btn-secondary" href={`/records?day=${iso(prev)}`}>← Previous day</Link>
           <div>
@@ -39,35 +40,35 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
       </div>
 
       <section className="card">
-        <h2 className="text-lg font-semibold">Daily attendance record — {formatDay(dayStr)}</h2>
+        <h2 className="text-lg font-extrabold">Daily attendance record — {formatDay(dayStr)}</h2>
         <p className="mb-4 text-sm text-gray-700">{user.setting.name}{user.setting.ofstedNumber && ` · Ofsted no. ${user.setting.ofstedNumber}`}</p>
         {attendance.length === 0 ? (
           <p className="text-sm">No children were signed in on this day.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-amber-50">
                 <tr>
                   <th className="th">Child</th><th className="th">Key person</th><th className="th">Arrived</th><th className="th">Left</th>
                   <th className="th">Hours</th><th className="th">Dropped off by</th><th className="th">Collected by</th><th className="th no-print"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#f3ebdf]">
                 {attendance.map((a) => (
                   <tr key={a.id}>
                     <td className="td font-medium">{a.child.firstName} {a.child.lastName}</td>
                     <td className="td">{a.keyPersonName || "—"}</td>
                     <td className="td">{formatTime(a.signInAt)}</td>
-                    <td className="td">{a.signOutAt ? formatTime(a.signOutAt) : <span className="font-semibold text-red-700">Not signed out</span>}</td>
+                    <td className="td">{a.signOutAt ? formatTime(a.signOutAt) : <span className="font-extrabold text-red-700">Not signed out</span>}</td>
                     <td className="td">{a.signOutAt ? formatDuration(minutesBetween(a.signInAt, a.signOutAt)) : "—"}</td>
                     <td className="td">{a.droppedOffBy}</td>
                     <td className="td">
                       {a.collectedBy}
-                      {a.collectorNotAuthorised && <span className="block text-xs font-semibold text-amber-800">Not on collection list — checked with parent</span>}
+                      {a.collectorNotAuthorised && <span className="block text-xs font-extrabold text-amber-800">Not on collection list — checked with parent</span>}
                       {a.notes && <span className="block text-xs text-gray-600">Note: {a.notes}</span>}
                     </td>
                     <td className="td no-print">
-                      {user.role === "OWNER" && <Link className="text-teal-800 underline" href={`/records/${a.id}`}>Correct</Link>}
+                      {user.role === "OWNER" && <Link className="text-violet-800 underline" href={`/records/${a.id}`}>Correct</Link>}
                     </td>
                   </tr>
                 ))}

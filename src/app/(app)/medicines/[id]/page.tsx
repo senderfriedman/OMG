@@ -25,11 +25,11 @@ export default async function PermissionPage({ params }: { params: Promise<{ id:
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <Link className="text-teal-800 underline" href="/medicines">← Medicines</Link>
+        <Link className="text-violet-800 underline" href="/medicines">← Medicines</Link>
         <PrintButton />
       </div>
       <section className="card">
-        <h1 className="text-2xl font-semibold">{p.medicineName} — {p.child.firstName} {p.child.lastName}</h1>
+        <h1 className="text-2xl font-extrabold">{p.medicineName} — {p.child.firstName} {p.child.lastName}</h1>
         <p className="mb-4 text-sm text-gray-700">{p.endedAt ? `Permission ended ${formatDateTime(p.endedAt)}` : inDates ? "Permission active" : "Outside the permission dates"}</p>
         <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
           <div><dt className="font-medium text-gray-600">Prescribed</dt><dd>{p.prescribed ? "Yes" : "No"}</dd></div>
@@ -38,7 +38,7 @@ export default async function PermissionPage({ params }: { params: Promise<{ id:
           <div><dt className="font-medium text-gray-600">Dates</dt><dd>{formatDate(p.startDate)} – {p.endDate ? formatDate(p.endDate) : "no end date"}</dd></div>
           <div><dt className="font-medium text-gray-600">Written permission</dt><dd>{p.parentName}, {formatDate(p.permissionDate)} ({p.permissionForm})</dd></div>
           <div><dt className="font-medium text-gray-600">Recorded by</dt><dd>{p.recordedBy?.name ?? "—"}</dd></div>
-          {p.child.allergies && <div><dt className="font-medium text-gray-600">Child&apos;s allergies</dt><dd className="font-semibold text-red-700">{p.child.allergies}</dd></div>}
+          {p.child.allergies && <div><dt className="font-medium text-gray-600">Child&apos;s allergies</dt><dd className="font-extrabold text-red-700">{p.child.allergies}</dd></div>}
           {p.notes && <div className="sm:col-span-2"><dt className="font-medium text-gray-600">Notes</dt><dd>{p.notes}</dd></div>}
         </dl>
         {!p.endedAt && (
@@ -50,26 +50,26 @@ export default async function PermissionPage({ params }: { params: Promise<{ id:
 
       {active && (
         <section className="card no-print">
-          <h2 className="mb-3 text-lg font-semibold">Record a dose</h2>
+          <h2 className="mb-3 text-lg font-extrabold">Record a dose</h2>
           <DoseForm action={recordDose.bind(null, p.id)} defaultDose={p.dosage} />
         </section>
       )}
 
       <section className="card">
-        <h2 className="mb-3 text-lg font-semibold">Doses given</h2>
+        <h2 className="mb-3 text-lg font-extrabold">Doses given</h2>
         {p.doses.length === 0 ? (
           <p className="text-sm">No doses recorded.</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-[#f3ebdf]">
             {p.doses.map((d) => (
               <li key={d.id} className="flex flex-wrap items-end justify-between gap-3 py-3 text-sm">
                 <div>
-                  <p className="font-semibold">{formatDateTime(d.givenAt)} — {d.dose}</p>
+                  <p className="font-extrabold">{formatDateTime(d.givenAt)} — {d.dose}</p>
                   <p>Given by {d.givenBy?.name ?? "—"}{d.notes && ` · ${d.notes}`}</p>
                   {d.parentInformedAt ? (
-                    <p className="text-teal-800">Parent informed {formatDateTime(d.parentInformedAt)} ({informLabel(d.parentInformedHow)}) by {d.parentInformedBy?.name ?? "—"}</p>
+                    <p className="text-violet-800">Parent informed {formatDateTime(d.parentInformedAt)} ({informLabel(d.parentInformedHow)}) by {d.parentInformedBy?.name ?? "—"}</p>
                   ) : (
-                    <p className="font-semibold text-amber-800">Parent not yet informed</p>
+                    <p className="font-extrabold text-amber-800">Parent not yet informed</p>
                   )}
                 </div>
                 {!d.parentInformedAt && <div className="no-print"><InformParentForm id={d.id} action={markDoseInformed.bind(null, d.id)} /></div>}

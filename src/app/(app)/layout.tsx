@@ -2,31 +2,41 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { logout } from "../(auth)/actions";
 import { NavLinks } from "@/components/NavLinks";
+import { Logo } from "@/components/Logo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
   const links = [
-    { href: "/register", label: "Register" },
-    { href: "/children", label: "Children" },
-    { href: "/medicines", label: "Medicines" },
-    { href: "/accidents", label: "Accidents" },
-    { href: "/records", label: "Daily records" },
-    ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff" }] : []),
+    { href: "/register", label: "Register", icon: "📋" },
+    { href: "/children", label: "Children", icon: "🧸" },
+    { href: "/medicines", label: "Medicines", icon: "💊" },
+    { href: "/accidents", label: "Accidents", icon: "🩹" },
+    { href: "/records", label: "Daily records", icon: "📅" },
+    ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff", icon: "👋" }] : []),
   ];
   return (
     <>
-      <header className="no-print border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/register" className="text-lg font-bold text-teal-800">OMG</Link>
-          <span className="text-sm text-gray-600">{user.setting.name}</span>
-          <NavLinks links={links} />
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            <span className="text-gray-700">{user.name}</span>
-            <form action={logout}>
-              <button className="text-teal-800 underline" type="submit">Sign out</button>
-            </form>
+      <header className="no-print px-3 pt-3">
+        <div className="mx-auto max-w-6xl rounded-3xl border-2 border-[#f0e6d6] bg-white px-4 py-3 shadow-[0_4px_0_#f0e6d6]">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <Link href="/register" aria-label="OMG home"><Logo /></Link>
+            <span className="pill bg-amber-100 text-amber-900">{user.setting.name}</span>
+            <div className="ml-auto flex items-center gap-3 text-sm">
+              <span className="font-bold text-[#4a4560]">Hi, {user.name.split(" ")[0]}!</span>
+              <form action={logout}>
+                <button className="btn-secondary min-h-9 px-4" type="submit">Sign out</button>
+              </form>
+            </div>
+            <div className="w-full">
+              <NavLinks links={links} />
+            </div>
           </div>
         </div>
+        <svg aria-hidden="true" className="mx-auto mt-1 block h-4 w-full max-w-6xl" viewBox="0 0 600 16" preserveAspectRatio="none">
+          {Array.from({ length: 20 }, (_, i) => (
+            <polygon key={i} points={`${i * 30 + 3},0 ${i * 30 + 27},0 ${i * 30 + 15},14`} fill={["#fb7185", "#fbbf24", "#38bdf8", "#84cc16", "#a78bfa"][i % 5]} />
+          ))}
+        </svg>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">{children}</main>
     </>

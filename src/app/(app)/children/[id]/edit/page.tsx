@@ -14,7 +14,7 @@ export default async function EditChildPage({ params }: { params: Promise<{ id: 
   const staff = await db.user.findMany({ where: { settingId: user.settingId, active: true }, orderBy: { name: "asc" } });
   return (
     <div className="card max-w-3xl">
-      <h1 className="mb-6 text-2xl font-semibold">Edit {child.firstName} {child.lastName}</h1>
+      <h1 className="mb-6 text-2xl font-extrabold">Edit {child.firstName} {child.lastName}</h1>
       <ChildForm
         action={updateChild.bind(null, child.id)}
         staff={staff.map(({ id, name }) => ({ id, name }))}

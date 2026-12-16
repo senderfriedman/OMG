@@ -26,7 +26,7 @@ export function ChildForm({
     <form action={formAction} onSubmit={onSubmit} className="space-y-6">
       <FormError message={state.error} />
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-base font-semibold">Child</legend>
+        <legend className="mb-2 text-base font-extrabold">Child</legend>
         <div>
           <label className="label" htmlFor="firstName">First name</label>
           <input className="input" id="firstName" name="firstName" defaultValue={values.firstName} required />
@@ -65,7 +65,7 @@ export function ChildForm({
       </fieldset>
 
       <fieldset className="grid gap-4">
-        <legend className="mb-2 text-base font-semibold">Health and diet</legend>
+        <legend className="mb-2 text-base font-extrabold">Health and diet</legend>
         <div>
           <label className="label" htmlFor="allergies">Allergies</label>
           <textarea className="input" id="allergies" name="allergies" rows={2} defaultValue={values.allergies} placeholder="Leave blank if none" />
@@ -81,7 +81,7 @@ export function ChildForm({
       </fieldset>
 
       <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-2 text-base font-semibold">Collection</legend>
+        <legend className="mb-2 text-base font-extrabold">Collection</legend>
         <div>
           <label className="label" htmlFor="collectionPassword">Collection password (optional)</label>
           <input className="input" id="collectionPassword" name="collectionPassword" defaultValue={values.collectionPassword} autoComplete="off" />

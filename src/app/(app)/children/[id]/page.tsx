@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { formatDate } from "@/lib/time";
 import { addContact, deleteContact } from "../actions";
 import { ContactForm } from "./ContactForm";
+import { Avatar } from "@/components/Avatar";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -35,10 +36,10 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">{child.firstName} {child.lastName}</h1>
+        <h1 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl"><Avatar id={child.id} name={`${child.firstName} ${child.lastName}`} />{child.firstName} {child.lastName}</h1>
         <Link className="btn-secondary" href={`/children/${child.id}/edit`}>Edit details</Link>
       </div>
-      {added && <p role="status" className="rounded-md border border-teal-200 bg-teal-50 px-3 py-2 text-sm text-teal-900">Child added. Now add their parents or carers and emergency contacts.</p>}
+      {added && <p role="status" className="rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-sm text-violet-900">Child added. Now add their parents or carers and emergency contacts.</p>}
       {missing.length > 0 && (
         <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Still needed for this child&apos;s record: {missing.join(", ")}.
@@ -46,15 +47,15 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
       )}
 
       <section className="card">
-        <h2 className="mb-2 text-lg font-semibold">Details</h2>
-        <dl className="divide-y divide-gray-100">
+        <h2 className="mb-2 text-lg font-extrabold">Details</h2>
+        <dl className="divide-y divide-[#f3ebdf]">
           <Row label="Date of birth" value={formatDate(child.dateOfBirth)} />
           <Row label="Home address" value={child.homeAddress} />
           <Row label="Normally lives with" value={child.livesWith} />
           <Row label="Key person" value={child.keyPerson?.name} />
           <Row label="Start date" value={formatDate(child.startDate)} />
           {child.leftDate && <Row label="Leaving date" value={formatDate(child.leftDate)} />}
-          <Row label="Allergies" value={child.allergies && <span className="font-semibold text-red-700">{child.allergies}</span>} />
+          <Row label="Allergies" value={child.allergies && <span className="font-extrabold text-red-700">{child.allergies}</span>} />
           <Row label="Dietary requirements" value={child.dietaryRequirements} />
           <Row label="Medical needs" value={child.healthNotes} />
           <Row label="Collection password" value={child.collectionPassword ? "Set" : ""} />
@@ -62,27 +63,27 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
       </section>
 
       <section className="card">
-        <h2 className="mb-3 text-lg font-semibold">Medicines and accidents</h2>
+        <h2 className="mb-3 text-lg font-extrabold">Medicines and accidents</h2>
         <div className="flex flex-wrap gap-2">
           <Link className="btn-secondary" href={`/medicines/new?child=${child.id}`}>Add medicine permission</Link>
           <Link className="btn-secondary" href={`/accidents/new?child=${child.id}`}>Record accident or injury</Link>
         </div>
         <p className="mt-3 text-sm text-gray-700">
           {child._count.medicinePermissions} medicine permission(s) and {child._count.accidents} accident record(s) on file —
-          see <Link className="text-teal-800 underline" href="/medicines?show=all">Medicines</Link> and <Link className="text-teal-800 underline" href="/accidents">Accidents</Link>.
+          see <Link className="text-violet-800 underline" href="/medicines?show=all">Medicines</Link> and <Link className="text-violet-800 underline" href="/accidents">Accidents</Link>.
         </p>
       </section>
 
       <section className="card">
-        <h2 className="mb-4 text-lg font-semibold">Parents, carers and contacts</h2>
+        <h2 className="mb-4 text-lg font-extrabold">Parents, carers and contacts</h2>
         {child.contacts.length === 0 ? (
           <p className="mb-4 text-sm text-gray-700">No contacts yet.</p>
         ) : (
-          <ul className="mb-6 divide-y divide-gray-100">
+          <ul className="mb-6 divide-y divide-[#f3ebdf]">
             {child.contacts.map((c) => (
               <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="text-sm">
-                  <p className="font-semibold">{c.name} <span className="font-normal text-gray-600">— {c.relationship}</span></p>
+                  <p className="font-extrabold">{c.name} <span className="font-normal text-gray-600">— {c.relationship}</span></p>
                   <p>{c.phone}{c.email && ` · ${c.email}`}</p>
                   {c.address && <p className="text-gray-700">{c.address}</p>}
                   <p className="mt-1 flex flex-wrap gap-1">
@@ -100,7 +101,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
             ))}
           </ul>
         )}
-        <h3 className="mb-3 text-base font-semibold">Add a contact</h3>
+        <h3 className="mb-3 text-base font-extrabold">Add a contact</h3>
         <ContactForm action={addContact.bind(null, child.id)} />
       </section>
     </div>

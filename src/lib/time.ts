@@ -84,3 +84,26 @@ export function formatDateTime(date: Date | null | undefined): string {
   if (!date) return "";
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date);
 }
+
+/** Add days to a YYYY-MM-DD string. */
+export function addDays(day: string, n: number): string {
+  const d = dayToDate(day);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Monday of the week containing the given day. */
+export function weekStart(day: string): string {
+  const dow = dayToDate(day).getUTCDay(); // 0 = Sunday
+  return addDays(day, dow === 0 ? -6 : 1 - dow);
+}
+
+/** Monday–Friday of the week containing the given day. */
+export function weekDays(day: string): string[] {
+  const mon = weekStart(day);
+  return [0, 1, 2, 3, 4].map((i) => addDays(mon, i));
+}
+
+export function formatShortDay(day: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "short" }).format(dayToDate(day));
+}

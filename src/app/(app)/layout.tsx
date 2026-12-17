@@ -11,6 +11,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/children", label: "Children", icon: "🧸" },
     { href: "/medicines", label: "Medicines", icon: "💊" },
     { href: "/accidents", label: "Accidents", icon: "🩹" },
+    { href: "/development", label: "Development", icon: "🌱" },
+    { href: "/menu", label: "Menu", icon: "🍎" },
+    { href: "/planner", label: "Planner", icon: "🎨" },
     { href: "/records", label: "Daily records", icon: "📅" },
     ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff", icon: "👋" }] : []),
   ];

@@ -19,3 +19,21 @@ test("datetime-local input is read as UK time", () => {
 test("Ofsted notification deadline is 14 days after the incident", () => {
   assert.equal(ofstedDeadline(new Date("2026-12-01T10:00:00Z")).toISOString(), "2026-12-15T10:00:00.000Z");
 });
+
+import { weekDays, weekStart } from "../src/lib/time";
+import { ageInMonths, dueProgressCheck } from "../src/lib/eyfs";
+
+test("weeks run Monday to Friday", () => {
+  assert.equal(weekStart("2026-12-17"), "2026-12-14"); // Thursday → Monday
+  assert.equal(weekStart("2026-12-20"), "2026-12-14"); // Sunday → previous Monday
+  assert.equal(weekStart("2026-12-14"), "2026-12-14");
+  assert.deepEqual(weekDays("2026-12-31"), ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01"]);
+});
+
+test("progress check at two is due between 24 and 36 months", () => {
+  const on = new Date("2026-12-17T00:00:00Z");
+  assert.equal(ageInMonths(new Date("2024-12-17T00:00:00Z"), on), 24);
+  assert.equal(dueProgressCheck(new Date("2024-12-18T00:00:00Z"), on), false); // 23 months
+  assert.equal(dueProgressCheck(new Date("2024-09-01T00:00:00Z"), on), true);
+  assert.equal(dueProgressCheck(new Date("2023-12-17T00:00:00Z"), on), false); // 36 months
+});

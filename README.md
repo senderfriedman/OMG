@@ -26,6 +26,14 @@ statutory framework for childminders requires for daily running.
   given, and when the parent was told. Serious incidents are flagged for
   Ofsted notification (deadline 14 days after the incident) and the local
   child protection agency, with the dates notified recorded.
+- **Development** — observations for each child tagged to the seven EYFS
+  areas, with next steps and a filterable learning journey; the progress
+  check at age two (prime areas summary, date shared with parents) with a
+  reminder when a child aged two to three has none.
+- **Menu** — weekly Monday–Friday food plan (breakfast, snacks, lunch, tea),
+  shown alongside every current child's allergies and dietary needs.
+- **Planner** — weekly Monday–Friday activity plan, each activity optionally
+  tagged with EYFS areas, with a summary of areas covered that week.
 - **Reminders** — the register shows any medicine doses or accidents where the
   parent has not yet been told.
 

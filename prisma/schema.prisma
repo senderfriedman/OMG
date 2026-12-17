@@ -30,6 +30,10 @@ model Setting {
   medicinePermissions MedicinePermission[]
   medicineDoses      MedicineDose[]
   accidents          Accident[]
+  observations       Observation[]
+  progressChecks     ProgressCheck[]
+  menuDays           MenuDay[]
+  activities         PlannedActivity[]
 }
 
 model User {
@@ -52,6 +56,9 @@ model User {
   medicineDosesInformed       MedicineDose[] @relation("DoseInformedBy")
   accidentsRecorded           Accident[] @relation("AccidentRecordedBy")
   accidentsInformed           Accident[] @relation("AccidentInformedBy")
+  observations                Observation[]
+  progressChecks              ProgressCheck[]
+  activities                  PlannedActivity[]
 }
 
 model Session {
@@ -90,6 +97,8 @@ model Child {
   medicinePermissions MedicinePermission[]
   medicineDoses       MedicineDose[]
   accidents           Accident[]
+  observations        Observation[]
+  progressChecks      ProgressCheck[]
 
   @@index([settingId])
 }
@@ -235,4 +244,89 @@ model LoginAttempt {
   createdAt DateTime @default(now())
 
   @@index([email, createdAt])
+}
+
+// EYFS seven areas of learning and development.
+enum EyfsArea {
+  CL    // Communication and language (prime)
+  PD    // Physical development (prime)
+  PSED  // Personal, social and emotional development (prime)
+  LIT   // Literacy
+  MATHS // Mathematics
+  UW    // Understanding the world
+  EAD   // Expressive arts and design
+}
+
+// An observation of a child's learning, with next steps.
+model Observation {
+  id           String     @id @default(cuid())
+  settingId    String
+  setting      Setting    @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId      String
+  child        Child      @relation(fields: [childId], references: [id], onDelete: Cascade)
+  observedOn   DateTime   @db.Date
+  areas        EyfsArea[]
+  note         String
+  nextSteps    String     @default("")
+  recordedById String?
+  recordedBy   User?      @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+
+  @@index([childId, observedOn])
+  @@index([settingId])
+}
+
+// EYFS progress check at age two: short written summary in the prime areas.
+model ProgressCheck {
+  id             String    @id @default(cuid())
+  settingId      String
+  setting        Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId        String
+  child          Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  completedOn    DateTime  @db.Date
+  psed           String
+  cl             String
+  pd             String
+  strengths      String    @default("")
+  support        String    @default("") // areas where progress is less than expected and plans to support
+  parentSharedOn DateTime? @db.Date
+  recordedById   String?
+  recordedBy     User?     @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now())
+
+  @@index([childId])
+}
+
+// Planned food for one day.
+model MenuDay {
+  id             String   @id @default(cuid())
+  settingId      String
+  setting        Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  day            DateTime @db.Date
+  breakfast      String   @default("")
+  morningSnack   String   @default("")
+  lunch          String   @default("")
+  afternoonSnack String   @default("")
+  tea            String   @default("")
+  notes          String   @default("")
+  updatedAt      DateTime @updatedAt
+
+  @@unique([settingId, day])
+}
+
+// A planned activity on a day.
+model PlannedActivity {
+  id          String     @id @default(cuid())
+  settingId   String
+  setting     Setting    @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  day         DateTime   @db.Date
+  time        String     @default("") // optional HH:mm
+  title       String
+  details     String     @default("")
+  areas       EyfsArea[]
+  createdById String?
+  createdBy   User?      @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+
+  @@index([settingId, day])
 }

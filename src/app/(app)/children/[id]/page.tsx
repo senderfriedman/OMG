@@ -67,6 +67,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
         <div className="flex flex-wrap gap-2">
           <Link className="btn-secondary" href={`/medicines/new?child=${child.id}`}>Add medicine permission</Link>
           <Link className="btn-secondary" href={`/accidents/new?child=${child.id}`}>Record accident or injury</Link>
+          <Link className="btn-secondary" href={`/development/${child.id}`}>🌱 Development</Link>
         </div>
         <p className="mt-3 text-sm text-gray-700">
           {child._count.medicinePermissions} medicine permission(s) and {child._count.accidents} accident record(s) on file —

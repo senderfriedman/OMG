@@ -21,7 +21,7 @@ export async function requireSupportTeam(): Promise<CurrentUser> {
   return user;
 }
 
-export const TYPE_LABEL: Record<CaseType, string> = { PROBLEM: "Problem", FEATURE: "Feature request" };
+export const TYPE_LABEL: Record<CaseType, string> = { PROBLEM: "Problem", FEATURE: "Feature request", GENERAL: "General" };
 export const STATUS_LABEL: Record<CaseStatus, string> = { OPEN: "Open", IN_PROGRESS: "In progress", CLOSED: "Closed" };
 export const STATUS_CLASS: Record<CaseStatus, string> = {
   OPEN: "bg-sky-100 text-sky-900",
@@ -30,7 +30,7 @@ export const STATUS_CLASS: Record<CaseStatus, string> = {
 };
 
 export function parseType(v: FormDataEntryValue | null): CaseType | null {
-  return v === "PROBLEM" || v === "FEATURE" ? v : null;
+  return v === "PROBLEM" || v === "FEATURE" || v === "GENERAL" ? v : null;
 }
 export function parseStatus(v: FormDataEntryValue | null): CaseStatus | null {
   return v === "OPEN" || v === "IN_PROGRESS" || v === "CLOSED" ? v : null;

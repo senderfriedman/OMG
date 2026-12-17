@@ -14,6 +14,7 @@ export function CaseForm({ action }: { action: (s: FormState, d: FormData) => Pr
         <div className="flex flex-wrap gap-4">
           <label className="flex items-center gap-2"><input type="radio" name="type" value="PROBLEM" defaultChecked /> Something isn&apos;t working</label>
           <label className="flex items-center gap-2"><input type="radio" name="type" value="FEATURE" /> I&apos;d like a new feature</label>
+          <label className="flex items-center gap-2"><input type="radio" name="type" value="GENERAL" /> General question</label>
         </div>
       </fieldset>
       <div>

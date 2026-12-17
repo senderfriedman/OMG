@@ -340,6 +340,7 @@ model PlannedActivity {
 enum CaseType {
   PROBLEM
   FEATURE
+  GENERAL
 }
 
 enum CaseStatus {

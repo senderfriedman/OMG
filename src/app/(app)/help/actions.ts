@@ -13,7 +13,7 @@ export async function openCase(_: FormState, formData: FormData): Promise<FormSt
   const type = parseType(formData.get("type"));
   const subject = String(formData.get("subject") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
-  if (!type) return { error: "Choose whether this is a problem or a feature request." };
+  if (!type) return { error: "Choose what your case is about." };
   if (!subject) return { error: "Give your case a short title." };
   if (subject.length > SUBJECT_MAX) return { error: `Keep the title under ${SUBJECT_MAX} characters.` };
   if (!body) return { error: "Tell us the details." };

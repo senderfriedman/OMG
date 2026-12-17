@@ -20,6 +20,8 @@ services:
           property: connectionString
       - key: SIGNUP_CODE
         sync: false # Render asks for this when the Blueprint is created
+      - key: SUPPORT_TEAM_EMAILS
+        sync: false # comma-separated emails of OMG team members who answer support cases
 
 databases:
   - name: omg-db

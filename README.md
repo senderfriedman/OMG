@@ -36,6 +36,13 @@ statutory framework for childminders requires for daily running.
   tagged with EYFS areas, with a summary of areas covered that week.
 - **Reminders** — the register shows any medicine doses or accidents where the
   parent has not yet been told.
+- **Help and support** — quick help, and support cases: anyone in a setting
+  can report a problem or request a feature, follow the replies and close the
+  case. Only that setting and the OMG team can see its cases.
+- **OMG team** — for the email addresses in `SUPPORT_TEAM_EMAILS`: every
+  setting's cases, with replies and Open / In progress / Closed status. Team
+  members sign in with an ordinary account (for example one set up for an
+  "OMG Support" setting).
 
 Not included by design: staff clock-in/out and a ratio check. EYFS requires
 ratios to be met but not a record of staff hours, so childminders manage
@@ -70,7 +77,8 @@ Any other Node host with PostgreSQL also works. Keep the database in the UK or E
 - Build command: `npm run build`
 - Start command: `npm start` (applies database migrations, then starts on `$PORT`)
 - Environment variables: `DATABASE_URL`, and `SIGNUP_CODE` only while new
-  settings are being onboarded (leave it unset to turn sign-up off).
+  settings are being onboarded (leave it unset to turn sign-up off), and
+  `SUPPORT_TEAM_EMAILS` (comma-separated emails of OMG team members).
 
 ## Security
 

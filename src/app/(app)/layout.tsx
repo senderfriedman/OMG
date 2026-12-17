@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { logout } from "../(auth)/actions";
 import { NavLinks } from "@/components/NavLinks";
+import { isSupportTeam } from "@/lib/support";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -15,6 +16,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/planner", label: "Planner", icon: "🎨" },
     { href: "/records", label: "Daily records", icon: "📅" },
     ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff", icon: "👋" }] : []),
+    { href: "/help", label: "Help", icon: "💬" },
+    ...(isSupportTeam(user.email) ? [{ href: "/omg-support", label: "OMG team", icon: "🛟" }] : []),
   ];
   return (
     <>

@@ -34,6 +34,7 @@ model Setting {
   progressChecks     ProgressCheck[]
   menuDays           MenuDay[]
   activities         PlannedActivity[]
+  supportCases       SupportCase[]
 }
 
 model User {
@@ -59,6 +60,8 @@ model User {
   observations                Observation[]
   progressChecks              ProgressCheck[]
   activities                  PlannedActivity[]
+  supportCases                SupportCase[]
+  caseMessages                CaseMessage[]
 }
 
 model Session {
@@ -329,4 +332,48 @@ model PlannedActivity {
   createdAt   DateTime   @default(now())
 
   @@index([settingId, day])
+}
+
+enum CaseType {
+  PROBLEM
+  FEATURE
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+// A support case or feature request opened by a setting, answered by the OMG team.
+model SupportCase {
+  id          String        @id @default(cuid())
+  number      Int           @unique @default(autoincrement()) // reference shown to users
+  settingId   String
+  setting     Setting       @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  type        CaseType
+  subject     String
+  status      CaseStatus    @default(OPEN)
+  createdById String?
+  createdBy   User?         @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  messages    CaseMessage[]
+
+  @@index([settingId, updatedAt])
+  @@index([status, updatedAt])
+}
+
+model CaseMessage {
+  id          String      @id @default(cuid())
+  caseId      String
+  case        SupportCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  authorId    String?
+  author      User?       @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName  String // kept so the thread reads correctly if the user is removed
+  fromSupport Boolean     @default(false)
+  body        String
+  createdAt   DateTime    @default(now())
+
+  @@index([caseId, createdAt])
 }

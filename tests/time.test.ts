@@ -37,3 +37,33 @@ test("progress check at two is due between 24 and 36 months", () => {
   assert.equal(dueProgressCheck(new Date("2024-09-01T00:00:00Z"), on), true);
   assert.equal(dueProgressCheck(new Date("2023-12-17T00:00:00Z"), on), false); // 36 months
 });
+
+import { CHECKLIST, evaluateChecklist, scoreItems, type Item } from "../src/lib/readiness";
+
+test("readiness: unanswered checklist counts as gaps and fails safeguarding", () => {
+  const r = scoreItems(evaluateChecklist([], new Date("2026-12-17T12:00:00Z")));
+  assert.equal(r.percent, 0);
+  assert.equal(r.safeguardingMet, false);
+  assert.equal(r.band.key, "attention");
+});
+
+test("readiness: all done scores 100 and looks good; old first aid is a safeguarding gap", () => {
+  const today = new Date("2026-12-17T12:00:00Z");
+  const all = CHECKLIST.map((d) => ({ key: d.key, done: true, date: null }));
+  const good = scoreItems(evaluateChecklist(all, today));
+  assert.equal(good.percent, 100);
+  assert.equal(good.band.key, "good");
+  const oldAid = all.map((s) => (s.key === "first_aid" ? { ...s, date: new Date("2023-01-01") } : s));
+  const r = scoreItems(evaluateChecklist(oldAid, today));
+  assert.equal(r.safeguardingMet, false);
+  assert.equal(r.band.key, "attention");
+  assert.ok(r.percent > 90, "percentage stays high but the band is held at Needs attention");
+  const lapsed = all.map((s) => (s.key === "insurance" ? { ...s, date: new Date("2026-12-01") } : s));
+  assert.equal(scoreItems(evaluateChecklist(lapsed, today)).items.find((i) => i.key === "insurance")?.status, "gap");
+});
+
+test("readiness: not-applicable items are left out of the percentage", () => {
+  const base = { area: "Leadership and governance" as const, title: "x", weight: 2, source: "records" as const };
+  const items: Item[] = [{ ...base, key: "a", status: "ok" }, { ...base, key: "b", status: "na" }];
+  assert.equal(scoreItems(items).percent, 100);
+});

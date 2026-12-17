@@ -36,6 +36,7 @@ model Setting {
   menuDays           MenuDay[]
   activities         PlannedActivity[]
   supportCases       SupportCase[]
+  readinessChecks    ReadinessCheck[]
 }
 
 model User {
@@ -394,4 +395,17 @@ model Invite {
   createdAt   DateTime  @default(now())
 
   @@index([email])
+}
+
+// The childminder's own answers to the inspection readiness checklist.
+model ReadinessCheck {
+  id          String    @id @default(cuid())
+  settingId   String
+  setting     Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  key         String // item key from src/lib/readiness.ts
+  done        Boolean   @default(false)
+  date        DateTime? @db.Date // certificate, training or renewal date, for items that have one
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([settingId, key])
 }

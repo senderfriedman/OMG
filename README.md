@@ -45,6 +45,16 @@ statutory framework for childminders requires for daily running.
   client (one email address, expires after 7 days, can be cancelled), see
   every setting, and switch a client's access off or on (switching off signs
   everyone in that setting out; records are kept).
+- **Inspection readiness** — a guide score shown bottom left on every page,
+  with a page listing what to work on by Ofsted inspection area. It combines
+  records in the app (child records, collection, register, telling parents
+  about medicine and accidents, serious-incident notifications, progress
+  check at two) with a checklist the childminder confirms (first aid,
+  safeguarding, safe sleep, safer eating, insurance and more). Any
+  safeguarding gap holds the result at "Needs attention". It is clearly
+  labelled as a guide only, not an Ofsted grade or guarantee. Rules are in
+  `src/lib/readiness.ts`; re-check them against the EYFS framework and
+  Ofsted's early years inspection toolkit whenever either changes.
 - **Invitation only** — new client accounts can only be created from an OMG
   invitation link. `SIGNUP_CODE` exists only to create the first OMG team
   account (for example an "OMG Support" setting); remove it afterwards.

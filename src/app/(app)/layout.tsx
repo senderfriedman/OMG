@@ -3,9 +3,12 @@ import { requireUser } from "@/lib/auth";
 import { logout } from "../(auth)/actions";
 import { NavLinks } from "@/components/NavLinks";
 import { isSupportTeam } from "@/lib/support";
+import { loadReadiness } from "@/lib/readiness-data";
+import { ReadinessBadge } from "@/components/ReadinessBadge";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  const readiness = await loadReadiness(user.settingId);
   const links = [
     { href: "/register", label: "Register", icon: "📋" },
     { href: "/children", label: "Children", icon: "🧸" },
@@ -44,6 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </svg>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-6">{children}</main>
+      <ReadinessBadge percent={readiness.percent} band={readiness.band} />
       <Link
         href="/help"
         className="no-print fixed bottom-4 end-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 font-extrabold text-white shadow-[0_4px_0_#5b21b6] transition hover:bg-violet-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-400"

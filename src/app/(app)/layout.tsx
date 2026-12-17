@@ -2,7 +2,6 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { logout } from "../(auth)/actions";
 import { NavLinks } from "@/components/NavLinks";
-import { Logo } from "@/components/Logo";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -22,8 +21,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <header className="no-print px-3 pt-3">
         <div className="mx-auto max-w-6xl rounded-3xl border-2 border-[#f0e6d6] bg-white px-4 py-3 shadow-[0_4px_0_#f0e6d6]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Link href="/register" aria-label="OMG home"><Logo /></Link>
-            <span className="pill bg-amber-100 text-amber-900">{user.setting.name}</span>
+            <Link href="/register" className="min-w-0 break-words text-xl font-black tracking-tight text-violet-700 sm:text-2xl">
+              {user.setting.name}
+            </Link>
             <div className="ml-auto flex items-center gap-3 text-sm">
               <span className="font-bold text-[#4a4560]">Hi, {user.name.split(" ")[0]}!</span>
               <form action={logout}>

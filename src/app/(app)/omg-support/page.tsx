@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { PageTitle } from "@/components/PageTitle";
+import { TeamTabs } from "@/components/support/TeamTabs";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/time";
 import { STATUS_CLASS, STATUS_LABEL, TYPE_LABEL, requireSupportTeam } from "@/lib/support";
@@ -29,7 +30,8 @@ export default async function SupportTeamPage({ searchParams }: { searchParams: 
 
   return (
     <div className="space-y-6">
-      <PageTitle icon="🛟">OMG team: support cases</PageTitle>
+      <PageTitle icon="🛟">OMG team</PageTitle>
+      <TeamTabs current="cases" />
       <nav aria-label="Filter cases" className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <Link key={f.key} href={`/omg-support?show=${f.key}`} aria-current={show === f.key ? "page" : undefined}

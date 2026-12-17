@@ -22,6 +22,7 @@ model Setting {
   address            String
   phone              String
   ofstedNumber       String?
+  active             Boolean  @default(true) // false: OMG has switched off this client's access
   createdAt          DateTime @default(now())
 
   users              User[]
@@ -62,6 +63,7 @@ model User {
   activities                  PlannedActivity[]
   supportCases                SupportCase[]
   caseMessages                CaseMessage[]
+  invitesCreated              Invite[]
 }
 
 model Session {
@@ -376,4 +378,20 @@ model CaseMessage {
   createdAt   DateTime    @default(now())
 
   @@index([caseId, createdAt])
+}
+
+// A one-time link from the OMG team that lets a new client create their setting account.
+model Invite {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique // sha256 of the token in the link; the token itself is never stored
+  email       String
+  note        String    @default("") // e.g. the client's setting name, for the OMG team
+  createdById String?
+  createdBy   User?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([email])
 }

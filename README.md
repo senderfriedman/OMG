@@ -40,9 +40,14 @@ statutory framework for childminders requires for daily running.
   can report a problem or request a feature, follow the replies and close the
   case. Only that setting and the OMG team can see its cases.
 - **OMG team** — for the email addresses in `SUPPORT_TEAM_EMAILS`: every
-  setting's cases, with replies and Open / In progress / Closed status. Team
-  members sign in with an ordinary account (for example one set up for an
-  "OMG Support" setting).
+  setting's support cases (replies and Open / In progress / Closed status),
+  and **Clients and invitations**: create a one-time invitation link for a new
+  client (one email address, expires after 7 days, can be cancelled), see
+  every setting, and switch a client's access off or on (switching off signs
+  everyone in that setting out; records are kept).
+- **Invitation only** — new client accounts can only be created from an OMG
+  invitation link. `SIGNUP_CODE` exists only to create the first OMG team
+  account (for example an "OMG Support" setting); remove it afterwards.
 
 Not included by design: staff clock-in/out and a ratio check. EYFS requires
 ratios to be met but not a record of staff hours, so childminders manage
@@ -76,8 +81,8 @@ Any other Node host with PostgreSQL also works. Keep the database in the UK or E
 
 - Build command: `npm run build`
 - Start command: `npm start` (applies database migrations, then starts on `$PORT`)
-- Environment variables: `DATABASE_URL`, and `SIGNUP_CODE` only while new
-  settings are being onboarded (leave it unset to turn sign-up off), and
+- Environment variables: `DATABASE_URL`, `SIGNUP_CODE` only while creating
+  the first OMG team account (then remove it), and
   `SUPPORT_TEAM_EMAILS` (comma-separated emails of OMG team members).
 
 ## Security

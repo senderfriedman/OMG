@@ -5,27 +5,49 @@ import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
 
 const fields: [string, string, string, boolean, string?][] = [
-  ["signupCode", "Sign-up code from OMG", "text", true, "off"],
   ["settingName", "Setting name", "text", true],
   ["address", "Setting address", "text", true, "street-address"],
   ["phone", "Setting phone number", "tel", true, "tel"],
   ["ofstedNumber", "Ofsted registration number (optional)", "text", false],
   ["name", "Your full name", "text", true, "name"],
-  ["email", "Your email", "email", true, "email"],
-  ["password", "Password (at least 10 characters)", "password", true, "new-password"],
 ];
 
-export function SignupForm() {
+// With an invitation the email is fixed to the invited address; without one
+// (first OMG team account only) the sign-up code is needed.
+export function SignupForm({ invite, inviteEmail }: { invite?: string; inviteEmail?: string }) {
   const { state, formAction: action, onSubmit, pending } = useActionForm(signup, {});
   return (
     <form action={action} onSubmit={onSubmit} className="space-y-4">
       <FormError message={state.error} />
+      {invite ? (
+        <input type="hidden" name="invite" value={invite} />
+      ) : (
+        <div>
+          <label className="label" htmlFor="signupCode">Sign-up code</label>
+          <input className="input" id="signupCode" name="signupCode" required autoComplete="off" />
+        </div>
+      )}
       {fields.map(([name, label, type, required, ac]) => (
         <div key={name}>
           <label className="label" htmlFor={name}>{label}</label>
           <input className="input" id={name} name={name} type={type} required={required} autoComplete={ac} />
         </div>
       ))}
+      <div>
+        <label className="label" htmlFor="email">Your email</label>
+        {inviteEmail ? (
+          <>
+            <input className="input bg-gray-100" id="email" type="email" value={inviteEmail} readOnly aria-describedby="email-hint" />
+            <p id="email-hint" className="mt-1 text-sm text-gray-600">This invitation is for this email address.</p>
+          </>
+        ) : (
+          <input className="input" id="email" name="email" type="email" required autoComplete="email" />
+        )}
+      </div>
+      <div>
+        <label className="label" htmlFor="password">Choose a password (at least 10 characters)</label>
+        <input className="input" id="password" name="password" type="password" required minLength={10} autoComplete="new-password" />
+      </div>
       <SubmitButton pending={pending}>Create account</SubmitButton>
     </form>
   );

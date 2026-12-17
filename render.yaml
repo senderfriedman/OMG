@@ -19,7 +19,7 @@ services:
           name: omg-db
           property: connectionString
       - key: SIGNUP_CODE
-        sync: false # Render asks for this when the Blueprint is created
+        sync: false # optional: only to create the first OMG team account; delete it afterwards
       - key: SUPPORT_TEAM_EMAILS
         sync: false # comma-separated emails of OMG team members who answer support cases
 

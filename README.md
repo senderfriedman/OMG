@@ -45,6 +45,19 @@ statutory framework for childminders requires for daily running.
   client (one email address, expires after 7 days, can be cancelled), see
   every setting, and switch a client's access off or on (switching off signs
   everyone in that setting out; records are kept).
+- **Daily risk checks** — a quick safety walk-round each day (indoors,
+  outdoors, outings) with a starting list the owner can change. Any issue must
+  say what was done about it. Past checks can be viewed and printed, and the
+  register reminds you until today's check is done.
+- **Print documents** — upload PDFs, photos, Word or Excel files (up to 10 MB)
+  to open and print or download. The OMG team can also share documents with
+  every client ("From OMG"). Files are stored in the database (Render's disk is
+  wiped on each deploy) and are checked by their content, not their name.
+- **Child photos** — an optional photo on each child's profile, shown on the
+  register and elsewhere. The uploader confirms a parent has agreed.
+- **Logo and colours** — the owner uploads the setting's logo; it appears in
+  the header and the app's colours are taken from it (buttons are darkened
+  automatically so white text stays readable).
 - **Inspection readiness** — a guide score shown bottom left on every page,
   with a page listing what to work on by Ofsted inspection area. It combines
   records in the app (child records, collection, register, telling parents

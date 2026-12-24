@@ -18,6 +18,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
     db.menuDay.findMany({ where: { settingId: user.settingId, day: { gte: dayToDate(days[0]), lte: dayToDate(days[4]) } } }),
     db.child.findMany({
       where: { settingId: user.settingId, leftDate: null, OR: [{ allergies: { not: "" } }, { dietaryRequirements: { not: "" } }] },
+      include: { photo: { select: { updatedAt: true } } },
       orderBy: [{ firstName: "asc" }],
     }),
   ]);
@@ -39,7 +40,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
           <ul className="grid gap-2 sm:grid-cols-2">
             {children.map((c) => (
               <li key={c.id} className="flex items-start gap-2 text-sm">
-                <Avatar size="sm" id={c.id} name={`${c.firstName} ${c.lastName}`} />
+                <Avatar size="sm" id={c.id} name={`${c.firstName} ${c.lastName}`} photo={c.photo} />
                 <span>
                   <strong>{c.firstName} {c.lastName}</strong>
                   {c.allergies && <span className="block font-bold text-rose-800">Allergies: {c.allergies}</span>}

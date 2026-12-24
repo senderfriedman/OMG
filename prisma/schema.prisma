@@ -23,6 +23,7 @@ model Setting {
   phone              String
   ofstedNumber       String?
   active             Boolean  @default(true) // false: OMG has switched off this client's access
+  brandColor         String? // #rrggbb taken from the logo; the app's colours are built from it
   createdAt          DateTime @default(now())
 
   users              User[]
@@ -37,6 +38,10 @@ model Setting {
   activities         PlannedActivity[]
   supportCases       SupportCase[]
   readinessChecks    ReadinessCheck[]
+  documents          Document[]
+  logo               SettingLogo?
+  riskItems          RiskCheckItem[]
+  riskAssessments    RiskAssessment[]
 }
 
 model User {
@@ -65,6 +70,8 @@ model User {
   supportCases                SupportCase[]
   caseMessages                CaseMessage[]
   invitesCreated              Invite[]
+  documentsUploaded           Document[]
+  riskAssessments             RiskAssessment[]
 }
 
 model Session {
@@ -104,6 +111,7 @@ model Child {
   medicineDoses       MedicineDose[]
   accidents           Accident[]
   observations        Observation[]
+  photo               ChildPhoto?
   progressChecks      ProgressCheck[]
 
   @@index([settingId])
@@ -409,4 +417,104 @@ model ReadinessCheck {
   updatedAt   DateTime  @updatedAt
 
   @@unique([settingId, key])
+}
+
+enum DocumentCategory {
+  POLICY
+  FORM
+  CERTIFICATE
+  OTHER
+}
+
+// An uploaded file to view, print or download. settingId null = shared by OMG with every client.
+model Document {
+  id           String           @id @default(cuid())
+  settingId    String?
+  setting      Setting?         @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  title        String
+  category     DocumentCategory @default(OTHER)
+  fileName     String
+  mimeType     String
+  size         Int
+  data         Bytes // kept in the database: Render's disk is wiped on each deploy
+  uploadedById String?
+  uploadedBy   User?            @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime         @default(now())
+
+  @@index([settingId, createdAt])
+}
+
+enum RiskArea {
+  INDOORS
+  OUTDOORS
+  OUTINGS
+}
+
+enum RiskResult {
+  OK
+  ISSUE
+  NA
+}
+
+// An item on a setting's daily safety check list.
+model RiskCheckItem {
+  id        String   @id @default(cuid())
+  settingId String
+  setting   Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  area      RiskArea
+  label     String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([settingId, area, sortOrder])
+}
+
+// One day's completed safety check. Entries copy each item's words, so history stays
+// accurate if the list changes later.
+model RiskAssessment {
+  id              String       @id @default(cuid())
+  settingId       String
+  setting         Setting      @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  day             DateTime     @db.Date
+  completedById   String?
+  completedBy     User?        @relation(fields: [completedById], references: [id], onDelete: SetNull)
+  completedByName String
+  completedAt     DateTime     @default(now())
+  notes           String       @default("")
+  entries         RiskEntry[]
+
+  @@unique([settingId, day])
+}
+
+model RiskEntry {
+  id           String         @id @default(cuid())
+  assessmentId String
+  assessment   RiskAssessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  area         RiskArea
+  label        String
+  result       RiskResult
+  action       String         @default("") // what was done about an issue
+  sortOrder    Int            @default(0)
+
+  @@index([assessmentId])
+}
+
+// Kept apart from Child and Setting so ordinary lists never load the image bytes.
+model ChildPhoto {
+  childId          String   @id
+  child            Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  data             Bytes
+  mimeType         String
+  consentConfirmed Boolean  // the person uploading confirmed a parent agreed to the photo being kept
+  addedByName      String
+  updatedAt        DateTime @updatedAt
+}
+
+model SettingLogo {
+  settingId String   @id
+  setting   Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  data      Bytes
+  mimeType  String
+  updatedAt DateTime @updatedAt
 }

@@ -21,6 +21,7 @@ export default async function ChildDevelopmentPage({ params, searchParams }: { p
   const child = await db.child.findFirst({
     where: { id: childId, settingId: user.settingId },
     include: {
+      photo: { select: { updatedAt: true } },
       observations: { where: area ? { areas: { has: area } } : {}, include: { recordedBy: true }, orderBy: [{ observedOn: "desc" }, { createdAt: "desc" }] },
       progressChecks: { orderBy: { completedOn: "desc" } },
     },
@@ -35,7 +36,7 @@ export default async function ChildDevelopmentPage({ params, searchParams }: { p
         <Link className="text-violet-800 underline" href="/development">← Development</Link>
         <PrintButton />
       </div>
-      <h1 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl"><Avatar id={child.id} name={name} />{name}<span className="text-base font-bold text-gray-600">{months} months</span></h1>
+      <h1 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl"><Avatar id={child.id} name={name} photo={child.photo} />{name}<span className="text-base font-bold text-gray-600">{months} months</span></h1>
 
       <section className="card no-print">
         <h2 className="mb-3 text-lg font-extrabold">Add an observation</h2>

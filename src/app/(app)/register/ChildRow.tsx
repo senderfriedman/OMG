@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { Avatar } from "@/components/Avatar";
 
 type Props = {
-  child: { id: string; name: string; age: string; allergies: string };
+  child: { id: string; name: string; age: string; allergies: string; photo: { updatedAt: Date } | null };
   open: { id: string; signInAt: string; droppedOffBy: string } | null;
   sessionsToday: { in: string; out: string; collectedBy: string; notAuthorised: boolean }[];
   collectors: { id: string; label: string }[];
@@ -22,7 +22,7 @@ export function ChildRow({ child, open, sessionsToday, collectors }: Props) {
     <li className="py-4 first:pt-2">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 gap-3">
-          <Avatar id={child.id} name={child.name} />
+          <Avatar id={child.id} name={child.name} photo={child.photo} />
           <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-extrabold">
             {child.name} <span className="text-sm font-semibold text-gray-600">{child.age}</span>

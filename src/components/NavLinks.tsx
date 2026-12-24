@@ -14,7 +14,7 @@ export function NavLinks({ links }: { links: { href: string; label: string; icon
             href={l.href}
             aria-current={active ? "page" : undefined}
             className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-extrabold transition ${
-              active ? "bg-violet-600 text-white shadow-[0_3px_0_#5b21b6]" : "text-[#4a4560] hover:bg-amber-100"
+              active ? "bg-violet-600 text-white shadow-[0_3px_0_var(--color-violet-800)]" : "text-[#4a4560] hover:bg-amber-100"
             }`}
           >
             <span aria-hidden="true">{l.icon}</span>

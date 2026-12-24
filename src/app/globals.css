@@ -27,7 +27,7 @@ body {
   @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-extrabold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 disabled:opacity-50 motion-safe:active:scale-95;
 }
 @utility btn-primary {
-  @apply btn bg-violet-600 text-white shadow-[0_3px_0_#5b21b6] hover:bg-violet-700;
+  @apply btn bg-violet-600 text-white shadow-[0_3px_0_var(--color-violet-800)] hover:bg-violet-700;
 }
 @utility btn-secondary {
   @apply btn border-2 border-[#e9dfd0] bg-white text-[#2d2a3e] hover:border-violet-300 hover:bg-violet-50;

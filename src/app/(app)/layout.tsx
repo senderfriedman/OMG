@@ -5,10 +5,16 @@ import { NavLinks } from "@/components/NavLinks";
 import { isSupportTeam } from "@/lib/support";
 import { loadReadiness } from "@/lib/readiness-data";
 import { ReadinessBadge } from "@/components/ReadinessBadge";
+import { db } from "@/lib/db";
+import { themeCss } from "@/lib/images";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const readiness = await loadReadiness(user.settingId);
+  const [readiness, logo] = await Promise.all([
+    loadReadiness(user.settingId),
+    db.settingLogo.findUnique({ where: { settingId: user.settingId }, select: { updatedAt: true } }),
+  ]);
+  const theme = themeCss(user.setting.brandColor);
   const links = [
     { href: "/register", label: "Register", icon: "📋" },
     { href: "/children", label: "Children", icon: "🧸" },
@@ -18,16 +24,24 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/menu", label: "Menu", icon: "🍎" },
     { href: "/planner", label: "Planner", icon: "🎨" },
     { href: "/records", label: "Daily records", icon: "📅" },
-    ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff", icon: "👋" }] : []),
+    { href: "/risk", label: "Risk checks", icon: "🦺" },
+    { href: "/documents", label: "Documents", icon: "🖨️" },
+    ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff", icon: "👋" }, { href: "/setting", label: "Logo", icon: "🎨" }] : []),
     ...(isSupportTeam(user.email) ? [{ href: "/omg-support", label: "OMG team", icon: "🛟" }] : []),
   ];
   return (
     <>
+      {/* The setting's own colours, built from its logo (generated from a checked #rrggbb value). */}
+      {theme && <style>{theme}</style>}
       <header className="no-print px-3 pt-3">
         <div className="mx-auto max-w-6xl rounded-3xl border-2 border-[#f0e6d6] bg-white px-4 py-3 shadow-[0_4px_0_#f0e6d6]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Link href="/register" className="min-w-0 break-words text-xl font-black tracking-tight text-violet-700 sm:text-2xl">
-              {user.setting.name}
+            <Link href="/register" className="flex min-w-0 items-center gap-3 break-words text-xl font-black tracking-tight text-violet-700 sm:text-2xl">
+              {logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="" className="h-12 w-auto max-w-40 shrink-0 object-contain sm:h-14" />
+              )}
+              <span className="min-w-0">{user.setting.name}</span>
             </Link>
             <div className="ml-auto flex items-center gap-3 text-sm">
               <span className="font-bold text-[#4a4560]">Hi, {user.name.split(" ")[0]}!</span>
@@ -50,7 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <ReadinessBadge percent={readiness.percent} band={readiness.band} />
       <Link
         href="/help"
-        className="no-print fixed bottom-4 end-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 font-extrabold text-white shadow-[0_4px_0_#5b21b6] transition hover:bg-violet-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        className="no-print fixed bottom-4 end-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 font-extrabold text-white shadow-[0_4px_0_var(--color-violet-800)] transition hover:bg-violet-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
       >
         <span aria-hidden="true">💬</span>
         Help

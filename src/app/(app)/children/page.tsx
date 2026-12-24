@@ -17,7 +17,7 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
   const showLeft = (await searchParams).show === "all";
   const children = await db.child.findMany({
     where: { settingId: user.settingId, ...(showLeft ? {} : { leftDate: null }) },
-    include: { keyPerson: true, _count: { select: { contacts: true } } },
+    include: { photo: { select: { updatedAt: true } }, keyPerson: true, _count: { select: { contacts: true } } },
     orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
   });
   return (
@@ -46,7 +46,7 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
               {children.map((c) => (
                 <tr key={c.id}>
                   <td className="td font-medium">
-                    <span className="flex items-center gap-3"><Avatar size="sm" id={c.id} name={`${c.firstName} ${c.lastName}`} /><span>
+                    <span className="flex items-center gap-3"><Avatar size="sm" id={c.id} name={`${c.firstName} ${c.lastName}`} photo={c.photo} /><span>
                     <Link className="text-violet-800 underline" href={`/children/${c.id}`}>{c.firstName} {c.lastName}</Link>
                     {c.leftDate && <span className="ml-2 text-xs text-gray-600">(left {formatDate(c.leftDate)})</span>}
                     </span></span>

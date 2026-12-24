@@ -15,6 +15,7 @@ export default async function DevelopmentPage() {
   const children = await db.child.findMany({
     where: { settingId: user.settingId, leftDate: null },
     include: {
+      photo: { select: { updatedAt: true } },
       observations: { select: { observedOn: true, areas: true }, orderBy: { observedOn: "desc" } },
       progressChecks: { select: { completedOn: true }, orderBy: { completedOn: "desc" }, take: 1 },
     },
@@ -52,7 +53,7 @@ export default async function DevelopmentPage() {
             return (
               <li key={c.id} className="card flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <Avatar id={c.id} name={`${c.firstName} ${c.lastName}`} />
+                  <Avatar id={c.id} name={`${c.firstName} ${c.lastName}`} photo={c.photo} />
                   <div>
                     <Link className="font-extrabold text-violet-800 underline" href={`/development/${c.id}`}>{c.firstName} {c.lastName}</Link>
                     <p className="text-sm text-gray-700">{ageInMonths(c.dateOfBirth)} months · {c.observations.length} observation(s)</p>

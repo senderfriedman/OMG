@@ -6,6 +6,9 @@ import { formatDate } from "@/lib/time";
 import { addContact, deleteContact } from "../actions";
 import { ContactForm } from "./ContactForm";
 import { Avatar } from "@/components/Avatar";
+import { SubmitButton } from "@/components/SubmitButton";
+import { removeChildPhoto, saveChildPhoto } from "../photo-actions";
+import { PhotoForm } from "./PhotoForm";
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
@@ -22,7 +25,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
   const user = await requireUser();
   const child = await db.child.findFirst({
     where: { id, settingId: user.settingId },
-    include: { keyPerson: true, contacts: { orderBy: { sortOrder: "asc" } }, _count: { select: { medicinePermissions: true, accidents: true } } },
+    include: { photo: { select: { updatedAt: true, addedByName: true } }, keyPerson: true, contacts: { orderBy: { sortOrder: "asc" } }, _count: { select: { medicinePermissions: true, accidents: true } } },
   });
   if (!child) notFound();
   const parents = child.contacts.filter((c) => c.isParentCarer);
@@ -36,7 +39,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl"><Avatar id={child.id} name={`${child.firstName} ${child.lastName}`} />{child.firstName} {child.lastName}</h1>
+        <h1 className="flex items-center gap-3 text-2xl font-extrabold sm:text-3xl"><Avatar size="lg" id={child.id} name={`${child.firstName} ${child.lastName}`} photo={child.photo} />{child.firstName} {child.lastName}</h1>
         <Link className="btn-secondary" href={`/children/${child.id}/edit`}>Edit details</Link>
       </div>
       {added && <p role="status" className="rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-sm text-violet-900">Child added. Now add their parents or carers and emergency contacts.</p>}
@@ -60,6 +63,18 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
           <Row label="Medical needs" value={child.healthNotes} />
           <Row label="Collection password" value={child.collectionPassword ? "Set" : ""} />
         </dl>
+      </section>
+
+      <section className="card">
+        <h2 className="mb-2 text-lg font-extrabold">Photo</h2>
+        <p className="mb-3 text-sm text-gray-700">A recent photo helps everyone recognise {child.firstName}. It&apos;s only seen by people signed in to your setting.</p>
+        {child.photo && (
+          <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-gray-600">
+            <span>Added by {child.photo.addedByName}.</span>
+            <form action={removeChildPhoto.bind(null, child.id)}><SubmitButton className="btn-danger min-h-9 px-3">Remove photo</SubmitButton></form>
+          </div>
+        )}
+        <PhotoForm action={saveChildPhoto.bind(null, child.id)} hasPhoto={!!child.photo} />
       </section>
 
       <section className="card">

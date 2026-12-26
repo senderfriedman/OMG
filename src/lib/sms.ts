@@ -15,6 +15,12 @@ export function smsProvider(): "ClickSend" | "The SMS Works" | null {
 }
 export const smsConfigured = () => smsProvider() !== null;
 
+/**
+ * Whether texts show a sender name. With ClickSend and no approved name (CLICKSEND_SENDER),
+ * texts come from ClickSend's shared UK numbers instead.
+ */
+export const usesSenderName = () => smsProvider() === "The SMS Works" || (smsProvider() === "ClickSend" && !!clean(process.env.CLICKSEND_SENDER));
+
 /** Sends one text to a UK mobile given as 447XXXXXXXXX. */
 export async function sendSms(sender: string, to: string, content: string): Promise<SmsResult> {
   const provider = smsProvider();
@@ -30,11 +36,13 @@ const clean = (v: string | undefined) => (v ?? "").trim().replace(/^["']|["']$/g
 
 async function viaClickSend(sender: string, to: string, content: string): Promise<SmsResult> {
   const auth = Buffer.from(`${clean(process.env.CLICKSEND_USERNAME)}:${clean(process.env.CLICKSEND_API_KEY)}`).toString("base64");
-  const from = clean(process.env.CLICKSEND_SENDER) || sender;
+  // Only an approved name can be used; without one, leave "from" out so ClickSend uses a shared number.
+  const from = clean(process.env.CLICKSEND_SENDER);
+  void sender;
   const res = await fetch(process.env.CLICKSEND_API_URL || "https://rest.clicksend.com/v3/sms/send", {
     method: "POST",
     headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ messages: [{ source: "omg-app", from, to: `+${to}`, body: content }] }),
+    body: JSON.stringify({ messages: [{ source: "omg-app", ...(from ? { from } : {}), to: `+${to}`, body: content }] }),
     signal: AbortSignal.timeout(15_000),
   });
   const raw = await res.text();

@@ -70,7 +70,8 @@ export function buildDailyText(d: {
   // Parents can't reply to the sender name, so end with the childminder's number.
   // It is always kept: if the text is too long, the summary is shortened instead.
   const phone = toSmsAlphabet(d.settingPhone ?? "");
-  const ending = phone ? `\nQuestions? Call us on ${phone}` : "";
+  // Replies to the text don't reach the childminder, so say so.
+  const ending = phone ? `\nQuestions? Call us on ${phone}. Please don't reply to this text.` : "\nPlease don't reply to this text.";
   let body = toSmsAlphabet(lines.join("\n"));
   const room = MAX_TEXT_CHARS - ending.length;
   if (body.length > room) body = body.slice(0, room - 3) + "...";

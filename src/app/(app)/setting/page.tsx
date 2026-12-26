@@ -4,6 +4,7 @@ import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { removeLogo, resetColours, saveLogo, saveTextSender } from "./actions";
 import { senderName } from "@/lib/daily-text";
+import { usesSenderName } from "@/lib/sms";
 import { LogoForm } from "./LogoForm";
 
 export const dynamic = "force-dynamic";
@@ -31,13 +32,17 @@ export default async function SettingPage() {
       {user.setting.textAddon && (
         <section className="card">
           <h2 className="text-lg font-extrabold">💬 Daily texts to parents</h2>
-          <p className="mt-1 text-sm text-gray-700">Texts currently show as coming from <strong>{senderName(user.setting.textSender, user.setting.name)}</strong>. Parents can&apos;t reply to a name, so every text ends with your setting&apos;s phone number: <strong>{user.setting.phone}</strong>.</p>
+          {usesSenderName() ? (
+            <p className="mt-1 text-sm text-gray-700">Texts currently show as coming from <strong>{senderName(user.setting.textSender, user.setting.name)}</strong>. Every text ends with your setting&apos;s phone number, <strong>{user.setting.phone}</strong>, and asks parents not to reply.</p>
+          ) : (
+            <p className="mt-1 text-sm text-gray-700">Texts come from a UK number chosen by OMG&apos;s text service, so they aren&apos;t linked to anyone&apos;s personal phone. The first line names your setting, and every text ends with your phone number, <strong>{user.setting.phone}</strong>, and asks parents not to reply (replies don&apos;t reach you).</p>
+          )}
           <form action={saveTextSender} className="mt-3 flex flex-wrap items-end gap-2">
-            <div>
+            {usesSenderName() ? <div>
               <label className="label" htmlFor="textSender">Texts come from</label>
               <p id="ts-hint" className="mb-1 text-sm text-gray-600">3 to 11 letters or numbers, no spaces. Leave blank to use your setting&apos;s name.</p>
               <input className="input w-56" id="textSender" name="textSender" maxLength={11} pattern="[A-Za-z0-9]{0,11}" defaultValue={user.setting.textSender} aria-describedby="ts-hint" />
-            </div>
+            </div> : <input type="hidden" name="textSender" value={user.setting.textSender} />}
             <div>
               <label className="label" htmlFor="phone">Phone number for parents</label>
               <p id="ph-hint" className="mb-1 text-sm text-gray-600">Added to the end of every text.</p>

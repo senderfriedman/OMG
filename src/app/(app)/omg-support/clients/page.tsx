@@ -66,21 +66,23 @@ export default async function ClientsPage() {
         )}
       </section>
 
-      <section className="card overflow-x-auto">
+      <section className="card">
         <h2 className="text-lg font-extrabold">Clients</h2>
-        <p className="mb-3 text-sm text-gray-700">Every setting with an account. Switching a client off signs everyone in that setting out and stops them signing in. Their records are kept.</p>
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-amber-50"><tr><th className="th">Setting</th><th className="th">Childminder</th><th className="th">People</th><th className="th">Joined</th><th className="th">Access</th><th className="th">Daily texts add-on</th></tr></thead>
-          <tbody className="divide-y divide-[#f3ebdf]">
-            {settings.map((s) => (
-              <tr key={s.id}>
-                <td className="td font-bold">{s.name}</td>
-                <td className="td">{s.users[0] ? <>{s.users[0].name}<br /><span className="text-gray-600">{s.users[0].email}</span></> : "—"}</td>
-                <td className="td">{s._count.users} staff · {s._count.children} children</td>
-                <td className="td whitespace-nowrap">{formatDate(s.createdAt)}</td>
-                <td className="td">
+        <p className="mb-3 text-sm text-gray-700">Every setting with an account. Switching a client off signs everyone in that setting out and stops them signing in. Their records are kept. Turn on the daily texts add-on for clients who have paid for it.</p>
+        <ul className="divide-y divide-[#f3ebdf]">
+          {settings.map((s) => {
+            const thisMonth = usage.get(`${s.id}|this`), lastMonth = usage.get(`${s.id}|last`);
+            return (
+              <li key={s.id} className="grid gap-4 py-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+                <div className="min-w-0 text-sm">
+                  <p className="break-words text-base font-extrabold">{s.name}</p>
+                  <p className="break-words">{s.users[0] ? <>{s.users[0].name} · <span className="text-gray-600">{s.users[0].email}</span></> : "No owner"}</p>
+                  <p className="text-gray-600">{s._count.users} staff · {s._count.children} children · joined {formatDate(s.createdAt)}</p>
+                </div>
+                <div className="text-sm">
+                  <p className="label">Access to OMG</p>
                   {s.id === me.settingId ? (
-                    <span className="text-gray-600">Your team account</span>
+                    <p className="text-gray-600">Your team account</p>
                   ) : (
                     <form action={setClientActive.bind(null, s.id, !s.active)} className="flex flex-wrap items-center gap-2">
                       <span className={`pill ${s.active ? "bg-lime-100 text-lime-900" : "bg-gray-200 text-gray-800"}`}>{s.active ? "On" : "Switched off"}</span>
@@ -89,23 +91,25 @@ export default async function ClientsPage() {
                       </SubmitButton>
                     </form>
                   )}
-                </td>
-                <td className="td">
+                </div>
+                <div className="text-sm">
+                  <p className="label">💬 Daily texts add-on</p>
                   <form action={setTextAddon.bind(null, s.id, !s.textAddon)} className="flex flex-wrap items-center gap-2">
                     <span className={`pill ${s.textAddon ? "bg-lime-100 text-lime-900" : "bg-gray-200 text-gray-800"}`}>{s.textAddon ? "On" : "Off"}</span>
-                    <SubmitButton className="btn-secondary min-h-9 px-3">{s.textAddon ? "Turn off" : "Turn on"}<span className="sr-only"> daily texts for {s.name}</span></SubmitButton>
+                    <SubmitButton className={s.textAddon ? "btn-secondary min-h-9 px-3" : "btn-primary min-h-9 px-3"}>
+                      {s.textAddon ? "Turn off" : "Turn on"}<span className="sr-only"> daily texts for {s.name}</span>
+                    </SubmitButton>
                   </form>
-                  {(usage.get(`${s.id}|this`) || usage.get(`${s.id}|last`)) ? (
+                  {(thisMonth || lastMonth || s.textAddon) && (
                     <p className="mt-1 text-xs text-gray-700">
-                      This month: {usage.get(`${s.id}|this`)?.texts ?? 0} texts, {usage.get(`${s.id}|this`)?.parts ?? 0} credits<br />
-                      Last month: {usage.get(`${s.id}|last`)?.texts ?? 0} texts, {usage.get(`${s.id}|last`)?.parts ?? 0} credits
+                      This month: {thisMonth?.texts ?? 0} texts, {thisMonth?.parts ?? 0} credits · Last month: {lastMonth?.texts ?? 0} texts, {lastMonth?.parts ?? 0} credits
                     </p>
-                  ) : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </section>
     </div>
   );

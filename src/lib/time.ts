@@ -107,3 +107,13 @@ export function weekDays(day: string): string[] {
 export function formatShortDay(day: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "short" }).format(dayToDate(day));
 }
+
+/** A time typed today as HH:MM (blank = now), refusing times in the future. */
+export function resolveTime(raw: FormDataEntryValue | null): Date | { error: string } {
+  const value = String(raw ?? "").trim();
+  if (!value) return new Date();
+  if (!/^\d{2}:\d{2}$/.test(value)) return { error: "Enter the time as HH:MM." };
+  const at = localDateTime(localDay(), value);
+  if (at.getTime() > Date.now() + 60_000) return { error: "The time cannot be in the future." };
+  return at;
+}

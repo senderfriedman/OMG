@@ -39,3 +39,10 @@ export async function setClientActive(settingId: string, active: boolean) {
   if (!active) await db.session.deleteMany({ where: { user: { settingId } } });
   revalidatePath("/omg-support/clients");
 }
+
+// The daily-text add-on is paid for by the client, so OMG switches it on per setting.
+export async function setTextAddon(settingId: string, on: boolean) {
+  await requireSupportTeam();
+  await db.setting.update({ where: { id: settingId }, data: { textAddon: on } });
+  revalidatePath("/omg-support/clients");
+}

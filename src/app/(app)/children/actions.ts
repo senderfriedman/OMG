@@ -118,3 +118,12 @@ export async function deleteContact(contactId: string) {
   await db.contact.delete({ where: { id: contactId } });
   revalidatePath(`/children/${contact.childId}`);
 }
+
+// Turns the daily summary text on or off for one contact (the parent has agreed).
+export async function setContactDailyText(contactId: string, on: boolean) {
+  const user = await requireUser();
+  const contact = await db.contact.findFirst({ where: { id: contactId, child: { settingId: user.settingId } }, select: { id: true, childId: true } });
+  if (!contact) return;
+  await db.contact.update({ where: { id: contact.id }, data: { dailyText: on } });
+  revalidatePath(`/children/${contact.childId}`);
+}

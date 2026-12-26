@@ -24,6 +24,8 @@ model Setting {
   ofstedNumber       String?
   active             Boolean  @default(true) // false: OMG has switched off this client's access
   brandColor         String? // #rrggbb taken from the logo; the app's colours are built from it
+  textAddon          Boolean  @default(false) // paid add-on: daily summary texts to parents, switched on by OMG
+  textSender         String   @default("") // name the texts come from (3-11 letters/digits); blank = setting name
   createdAt          DateTime @default(now())
 
   users              User[]
@@ -40,6 +42,9 @@ model Setting {
   readinessChecks    ReadinessCheck[]
   documents          Document[]
   logo               SettingLogo?
+  diaryMeals         DiaryMeal[]
+  diarySleeps        DiarySleep[]
+  dailyTexts         DailyText[]
   riskItems          RiskCheckItem[]
   riskAssessments    RiskAssessment[]
 }
@@ -112,6 +117,9 @@ model Child {
   accidents           Accident[]
   observations        Observation[]
   photo               ChildPhoto?
+  diaryMeals          DiaryMeal[]
+  diarySleeps         DiarySleep[]
+  dailyTexts          DailyText[]
   progressChecks      ProgressCheck[]
 
   @@index([settingId])
@@ -132,6 +140,7 @@ model Contact {
   hasLegalContact        Boolean @default(true)
   isEmergencyContact     Boolean @default(false)
   canCollect             Boolean @default(false)
+  dailyText              Boolean @default(false) // gets the daily summary text (parent has agreed)
   sortOrder              Int     @default(0)
 
   @@index([childId])
@@ -517,4 +526,79 @@ model SettingLogo {
   data      Bytes
   mimeType  String
   updatedAt DateTime @updatedAt
+}
+
+enum MealTime {
+  BREAKFAST
+  MORNING_SNACK
+  LUNCH
+  AFTERNOON_SNACK
+  TEA
+}
+
+enum AmountEaten {
+  ALL
+  MOST
+  SOME
+  NONE
+}
+
+// What a child ate on a day.
+model DiaryMeal {
+  id         String      @id @default(cuid())
+  settingId  String
+  setting    Setting     @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId    String
+  child      Child       @relation(fields: [childId], references: [id], onDelete: Cascade)
+  day        DateTime    @db.Date
+  meal       MealTime
+  food       String
+  amount     AmountEaten
+  recordedBy String
+  createdAt  DateTime    @default(now())
+
+  @@index([childId, day])
+}
+
+// A nap. endAt is empty while the child is still asleep.
+model DiarySleep {
+  id         String    @id @default(cuid())
+  settingId  String
+  setting    Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId    String
+  child      Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  day        DateTime  @db.Date
+  startAt    DateTime
+  endAt      DateTime?
+  recordedBy String
+  createdAt  DateTime  @default(now())
+
+  @@index([childId, day])
+}
+
+enum TextStatus {
+  SENT
+  FAILED
+  NOT_SENT
+}
+
+// Each daily summary text: what was sent, to whom, and the parts charged (for billing the add-on).
+model DailyText {
+  id          String     @id @default(cuid())
+  settingId   String
+  setting     Setting    @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId     String
+  child       Child      @relation(fields: [childId], references: [id], onDelete: Cascade)
+  day         DateTime   @db.Date
+  toName      String
+  toNumber    String
+  body        String
+  parts       Int
+  status      TextStatus
+  error       String     @default("")
+  providerRef String     @default("")
+  createdAt   DateTime   @default(now())
+
+  @@index([childId, day])
+  @@index([settingId, createdAt])
 }

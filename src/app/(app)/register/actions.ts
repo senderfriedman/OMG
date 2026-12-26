@@ -2,19 +2,12 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { dayToDate, localDateTime, localDay } from "@/lib/time";
+import { after } from "next/server";
+import { dayToDate, localDay, resolveTime } from "@/lib/time";
+import { sendDailyTexts } from "@/lib/daily-text-send";
 
 export type RowState = { error?: string };
 
-/** Blank time = now. Otherwise HH:mm today (UK time), not in the future. */
-function resolveTime(raw: FormDataEntryValue | null): Date | { error: string } {
-  const value = String(raw ?? "").trim();
-  if (!value) return new Date();
-  if (!/^\d{2}:\d{2}$/.test(value)) return { error: "Enter the time as HH:MM." };
-  const at = localDateTime(localDay(), value);
-  if (at.getTime() > Date.now() + 60_000) return { error: "The time cannot be in the future." };
-  return at;
-}
 
 export async function signInChild(childId: string, _: RowState, formData: FormData): Promise<RowState> {
   const user = await requireUser();
@@ -73,6 +66,11 @@ export async function signOutChild(attendanceId: string, _: RowState, formData: 
     where: { id: record.id },
     data: { signOutAt: at, collectedBy, collectorNotAuthorised: notAuthorised, signedOutById: user.id },
   });
+  // Daily summary text to parents (paid add-on). Sent after the page updates so sign-out stays quick.
+  if (user.setting.textAddon) {
+    const { settingId } = user;
+    after(() => sendDailyTexts(settingId, record.childId, record.day).catch((e) => console.error("daily text failed", e)));
+  }
   revalidatePath("/register");
   return {};
 }

@@ -39,3 +39,10 @@ export async function resetColours() {
   await db.setting.update({ where: { id: user.settingId }, data: { brandColor: null } });
   revalidatePath("/", "layout");
 }
+
+export async function saveTextSender(formData: FormData) {
+  const user = await requireOwner();
+  const value = String(formData.get("textSender") ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 11);
+  await db.setting.update({ where: { id: user.settingId }, data: { textSender: value } });
+  revalidatePath("/setting");
+}

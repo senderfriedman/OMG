@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/time";
-import { addContact, deleteContact } from "../actions";
+import { addContact, deleteContact, setContactDailyText } from "../actions";
+import { ukMobile } from "@/lib/daily-text";
 import { ContactForm } from "./ContactForm";
 import { Avatar } from "@/components/Avatar";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -109,6 +110,16 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
                     {c.isEmergencyContact && <Tag>Emergency contact</Tag>}
                     {c.canCollect && <Tag>Can collect</Tag>}
                   </p>
+                  {user.setting.textAddon && (
+                    <form action={setContactDailyText.bind(null, c.id, !c.dailyText)} className="mt-2 flex flex-wrap items-center gap-2">
+                      <span className={`pill ${c.dailyText ? "bg-lime-100 text-lime-900" : "bg-gray-100 text-gray-700"}`}>Daily text: {c.dailyText ? "On" : "Off"}</span>
+                      {ukMobile(c.phone) ? (
+                        <SubmitButton className="btn-secondary min-h-9 px-3">{c.dailyText ? "Stop texts" : "Turn on (parent has agreed)"}<span className="sr-only"> for {c.name}</span></SubmitButton>
+                      ) : (
+                        <span className="text-gray-600">Needs a UK mobile number</span>
+                      )}
+                    </form>
+                  )}
                 </div>
                 <form action={deleteContact.bind(null, c.id)}>
                   <button className="btn-danger" type="submit" aria-label={`Remove ${c.name}`}>Remove</button>

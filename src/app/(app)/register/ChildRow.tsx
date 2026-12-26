@@ -4,6 +4,7 @@ import { useState } from "react";
 import { signInChild, signOutChild, type RowState } from "./actions";
 import { SubmitButton } from "@/components/SubmitButton";
 import { Avatar } from "@/components/Avatar";
+import Link from "next/link";
 
 type Props = {
   child: { id: string; name: string; age: string; allergies: string; photo: { updatedAt: Date } | null };
@@ -47,6 +48,11 @@ export function ChildRow({ child, open, sessionsToday, collectors }: Props) {
               "Not arrived yet"
             )}
           </p>
+          {(open || sessionsToday.length > 0) && (
+            <Link href={`/diary/${child.id}`} className="mt-1 inline-flex min-h-9 items-center gap-1 rounded-full bg-violet-50 px-3 text-sm font-extrabold text-violet-800 hover:bg-violet-100">
+              🍽️ Meals and sleep<span className="sr-only"> for {child.name}</span>
+            </Link>
+          )}
           </div>
         </div>
 

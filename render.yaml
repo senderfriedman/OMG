@@ -22,8 +22,14 @@ services:
         sync: false # optional: only to create the first OMG team account; delete it afterwards
       - key: SUPPORT_TEAM_EMAILS
         sync: false # comma-separated emails of OMG team members who answer support cases
+      - key: CLICKSEND_USERNAME
+        sync: false # daily texts add-on: ClickSend username (Dashboard > Developers > API Credentials)
+      - key: CLICKSEND_API_KEY
+        sync: false # daily texts add-on: ClickSend API key
+      - key: CLICKSEND_SENDER
+        sync: false # optional: one approved sender name for every text
       - key: SMSWORKS_API_KEY
-        sync: false # optional: API key from The SMS Works, for the daily texts add-on
+        sync: false # optional alternative to ClickSend: API key from The SMS Works
 
 databases:
   - name: omg-db

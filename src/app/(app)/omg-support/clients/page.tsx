@@ -6,7 +6,7 @@ import { formatDate, formatDateTime } from "@/lib/time";
 import { requireSupportTeam } from "@/lib/support";
 import { inviteClient, revokeInvite, sendTestText, setClientActive, setTextAddon } from "./actions";
 import { TestTextForm } from "./TestTextForm";
-import { smsConfigured } from "@/lib/sms";
+import { smsProvider } from "@/lib/sms";
 import { InviteForm } from "./InviteForm";
 
 export const dynamic = "force-dynamic";
@@ -117,7 +117,7 @@ export default async function ClientsPage() {
       <section className="card">
         <h2 className="text-lg font-extrabold">💬 Daily texts: check the connection</h2>
         <p className="mt-1 mb-3 text-sm text-gray-700">
-          SMS Works key in Render: {smsConfigured() ? <strong className="text-lime-800">found</strong> : <strong className="text-red-800">missing</strong>}.
+          Text service: {smsProvider() ? <strong className="text-lime-800">{smsProvider()} connected</strong> : <strong className="text-red-800">not connected (no key in Render)</strong>}.
           Send yourself a test text to check everything works. It uses one credit.
         </p>
         <TestTextForm action={sendTestText} />

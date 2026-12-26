@@ -64,8 +64,8 @@ statutory framework for childminders requires for daily running.
 - **Daily texts to parents (add-on)** — when a child is signed out, parents who
   have agreed get a text with what the child ate, when and how long they slept,
   and any accident that day. The OMG team switches the add-on on per client and
-  sees texts and credits per month for billing. Texts go through The SMS Works
-  (set `SMSWORKS_API_KEY`), using plain characters to keep each text cheap. The OMG team page can send a
+  sees texts and credits per month for billing. Texts go through ClickSend
+  (set `CLICKSEND_USERNAME` and `CLICKSEND_API_KEY`) or The SMS Works (`SMSWORKS_API_KEY`), using plain characters to keep each text cheap. The OMG team page can send a
   test text and lists the latest texts with any error from the text service.
 - **Inspection readiness** — a guide score shown bottom left on every page,
   with a page listing what to work on by Ofsted inspection area. It combines

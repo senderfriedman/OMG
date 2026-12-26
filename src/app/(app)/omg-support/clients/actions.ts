@@ -1,5 +1,5 @@
 "use server";
-import { sendSms } from "@/lib/sms";
+import { sendSms, smsProvider } from "@/lib/sms";
 import { ukMobile } from "@/lib/daily-text";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -57,5 +57,5 @@ export async function sendTestText(_: TestTextState, formData: FormData): Promis
   const to = ukMobile(String(formData.get("to") ?? ""));
   if (!to) return { ok: false, result: "Enter a UK mobile number, like 07700 900123." };
   const r = await sendSms("OMG", to, "Test text from the OMG app. If you can read this, daily texts are working.");
-  return r.ok ? { ok: true, result: `Sent. The SMS Works reference: ${r.ref || "(none given)"}. It should arrive within a minute.` } : { ok: false, result: r.error };
+  return r.ok ? { ok: true, result: `Sent through ${smsProvider()} (reference ${r.ref || "none given"}). It should arrive within a minute.` } : { ok: false, result: r.error };
 }

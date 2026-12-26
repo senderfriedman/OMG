@@ -3,6 +3,7 @@
 export type MealLine = { meal: string; food: string; amount: string };
 export type SleepLine = { start: string; end: string | null; minutes: number | null };
 export type AccidentLine = { time: string; injury: string; firstAid: string };
+export type BottleLine = { time: string; ml: number };
 
 export const MAX_TEXT_CHARS = 640; // the SMS provider's limit (4 parts)
 
@@ -52,10 +53,11 @@ const shorten = (s: string, n: number) => (s.length > n ? s.slice(0, n - 3).trim
 
 export function buildDailyText(d: {
   childFirstName: string; settingName: string; meals: MealLine[]; sleeps: SleepLine[];
-  accidents: AccidentLine[]; signedOutAt: string; settingPhone?: string;
+  accidents: AccidentLine[]; signedOutAt: string; settingPhone?: string; bottles?: BottleLine[]; notes?: string;
 }) {
   const lines = [`${d.childFirstName}'s day at ${d.settingName}`];
   lines.push(d.meals.length ? "Ate: " + d.meals.map((m) => `${shorten(m.food, 40)} (${m.amount})`).join(", ") : "Meals: none recorded");
+  if (d.bottles?.length) lines.push("Bottles: " + d.bottles.map((b) => `${b.time} (${b.ml}ml)`).join(", "));
   lines.push(
     d.sleeps.length
       ? "Slept: " + d.sleeps.map((s) => (s.end ? `${s.start}-${s.end}${s.minutes != null ? ` (${durationText(s.minutes)})` : ""}` : `from ${s.start}`)).join(", ")
@@ -63,6 +65,7 @@ export function buildDailyText(d: {
   );
   for (const a of d.accidents) lines.push(`Accident ${a.time}: ${shorten(a.injury, 80)}. First aid: ${shorten(a.firstAid, 60)}.`);
   if (d.accidents.length) lines.push("Please sign the accident record.");
+  if (d.notes?.trim()) lines.push(`Notes: ${d.notes.trim().replace(/\s+/g, " ")}`);
   lines.push(`Collected ${d.signedOutAt}.`);
   // Parents can't reply to the sender name, so end with the childminder's number.
   // It is always kept: if the text is too long, the summary is shortened instead.

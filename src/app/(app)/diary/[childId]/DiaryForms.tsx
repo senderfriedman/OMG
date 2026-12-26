@@ -67,3 +67,37 @@ export function SleepForm({ action, label, id }: { action: Action; label: string
     </form>
   );
 }
+
+export function BottleForm({ action }: { action: Action }) {
+  const { state, formAction, onSubmit, pending } = useActionForm(action, {} as DiaryState);
+  return (
+    <form key={state.ok} action={formAction} onSubmit={onSubmit} className="flex flex-wrap items-end gap-2">
+      <div className="w-full"><FormError message={state.error} /></div>
+      <div>
+        <label className="label" htmlFor="bottle-time">Time</label>
+        <input className="input w-32" id="bottle-time" name="time" type="time" aria-describedby="bottle-time-hint" />
+        <span id="bottle-time-hint" className="sr-only">Leave blank to use the current time</span>
+      </div>
+      <div>
+        <label className="label" htmlFor="bottle-ml">Amount (ml)</label>
+        <input className="input w-28" id="bottle-ml" name="ml" type="number" inputMode="numeric" min={1} max={500} step={1} required />
+      </div>
+      <SubmitButton pending={pending}>Add bottle</SubmitButton>
+    </form>
+  );
+}
+
+export function NoteForm({ action, value }: { action: Action; value: string }) {
+  const { state, formAction, onSubmit, pending } = useActionForm(action, {} as DiaryState);
+  return (
+    <form action={formAction} onSubmit={onSubmit} className="space-y-2">
+      <FormError message={state.error} />
+      {state.ok && !state.error && <p role="status" className="text-sm font-bold text-lime-800">Notes saved.</p>}
+      <label className="label" htmlFor="note">Notes for parents</label>
+      <p id="note-hint" className="text-sm text-gray-600">Up to 300 characters. Included in the text, so keep it friendly and avoid private details.</p>
+      <textarea className="input min-h-24" id="note" name="note" maxLength={300} defaultValue={value} aria-describedby="note-hint"
+        placeholder="e.g. Loved the sand tray today and sang all the way to the park!" />
+      <SubmitButton pending={pending}>Save notes</SubmitButton>
+    </form>
+  );
+}

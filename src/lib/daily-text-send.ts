@@ -14,6 +14,8 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
       contacts: { where: { dailyText: true }, orderBy: { sortOrder: "asc" } },
       diaryMeals: { where: { day }, orderBy: { createdAt: "asc" } },
       diarySleeps: { where: { day }, orderBy: { startAt: "asc" } },
+      diaryBottles: { where: { day }, orderBy: { at: "asc" } },
+      diaryNotes: { where: { day } },
       attendance: { where: { day }, orderBy: { signInAt: "desc" }, take: 1 },
     },
   });
@@ -28,6 +30,8 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
     childFirstName: child.firstName,
     settingName: child.setting.name,
     settingPhone: child.setting.phone,
+    bottles: child.diaryBottles.map((b) => ({ time: formatTime(b.at), ml: b.ml })),
+    notes: child.diaryNotes[0]?.text ?? "",
     meals: child.diaryMeals.map((m) => ({ meal: m.meal, food: m.food, amount: AMOUNT_LABEL[m.amount].toLowerCase() })),
     sleeps: child.diarySleeps.map((s) => ({ start: formatTime(s.startAt), end: s.endAt ? formatTime(s.endAt) : null, minutes: s.endAt ? minutesBetween(s.startAt, s.endAt) : null })),
     accidents: accidents.map((a) => ({ time: formatTime(a.occurredAt), injury: a.injury, firstAid: a.firstAid })),

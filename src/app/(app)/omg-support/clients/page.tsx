@@ -4,7 +4,9 @@ import { TeamTabs } from "@/components/support/TeamTabs";
 import { db } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/time";
 import { requireSupportTeam } from "@/lib/support";
-import { inviteClient, revokeInvite, setClientActive, setTextAddon } from "./actions";
+import { inviteClient, revokeInvite, sendTestText, setClientActive, setTextAddon } from "./actions";
+import { TestTextForm } from "./TestTextForm";
+import { smsConfigured } from "@/lib/sms";
 import { InviteForm } from "./InviteForm";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +29,7 @@ export default async function ClientsPage() {
   const thisStart = monthStart(ym[0], ym[1]);
   const lastStart = ym[1] === 1 ? monthStart(ym[0] - 1, 12) : monthStart(ym[0], ym[1] - 1);
   const sent = await db.dailyText.findMany({ where: { status: "SENT", createdAt: { gte: lastStart } }, select: { settingId: true, parts: true, createdAt: true } });
+  const recentTexts = await db.dailyText.findMany({ orderBy: { createdAt: "desc" }, take: 15, include: { setting: { select: { name: true } }, child: { select: { firstName: true } } } });
   const usage = new Map<string, { texts: number; parts: number }>();
   for (const t of sent) {
     const k = `${t.settingId}|${t.createdAt >= thisStart ? "this" : "last"}`;
@@ -110,6 +113,28 @@ export default async function ClientsPage() {
             );
           })}
         </ul>
+      </section>
+      <section className="card">
+        <h2 className="text-lg font-extrabold">💬 Daily texts: check the connection</h2>
+        <p className="mt-1 mb-3 text-sm text-gray-700">
+          SMS Works key in Render: {smsConfigured() ? <strong className="text-lime-800">found</strong> : <strong className="text-red-800">missing</strong>}.
+          Send yourself a test text to check everything works. It uses one credit.
+        </p>
+        <TestTextForm action={sendTestText} />
+        <h3 className="mt-6 font-extrabold">Latest daily texts (all clients)</h3>
+        {recentTexts.length === 0 ? (
+          <p className="text-sm text-gray-700">None yet. A text is only made when a child is signed out, their setting has the add-on on, and a parent has Daily text switched on.</p>
+        ) : (
+          <ul className="divide-y divide-[#f3ebdf] text-sm">
+            {recentTexts.map((t) => (
+              <li key={t.id} className="py-2">
+                <span className={`pill ${t.status === "SENT" ? "bg-lime-100 text-lime-900" : t.status === "FAILED" ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900"}`}>{t.status === "SENT" ? "Sent" : t.status === "FAILED" ? "Failed" : "Not sent"}</span>{" "}
+                {formatDateTime(t.createdAt)} · {t.setting.name} · {t.child.firstName} → {t.toName}
+                {t.error && <p className="mt-0.5 break-words text-red-900">{t.error}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

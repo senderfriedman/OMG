@@ -4,7 +4,7 @@ import type { AmountEaten, MealTime } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { dayToDate, localDay, resolveTime } from "@/lib/time";
-import { AMOUNTS, FOOD_MAX, MEALS } from "@/lib/diary";
+import { AMOUNTS, BOTTLE_MAX_ML, FOOD_MAX, MEALS, NOTE_MAX } from "@/lib/diary";
 import { sendDailyTexts } from "@/lib/daily-text-send";
 
 export type DiaryState = { error?: string; ok?: number };
@@ -82,4 +82,39 @@ export async function resendDailyText(childId: string) {
   if (!user || !user.setting.textAddon) return;
   await sendDailyTexts(user.settingId, childId, dayToDate(localDay()));
   done(childId);
+}
+
+export async function addBottle(childId: string, _: DiaryState, formData: FormData): Promise<DiaryState> {
+  const user = await ownChild(childId);
+  if (!user) return { error: "Child not found." };
+  const at = resolveTime(formData.get("time"));
+  if ("error" in at) return at;
+  const ml = Number(String(formData.get("ml") ?? "").trim());
+  if (!Number.isInteger(ml) || ml < 1 || ml > BOTTLE_MAX_ML) return { error: `Enter how many ml, from 1 to ${BOTTLE_MAX_ML}.` };
+  await db.diaryBottle.create({ data: { settingId: user.settingId, childId, day: dayToDate(localDay()), at, ml, recordedBy: user.name } });
+  done(childId);
+  return { ok: Date.now() };
+}
+
+export async function deleteBottle(childId: string, id: string) {
+  const user = await ownChild(childId);
+  if (!user) return;
+  await db.diaryBottle.deleteMany({ where: { id, childId, settingId: user.settingId, day: dayToDate(localDay()) } });
+  done(childId);
+}
+
+export async function saveNote(childId: string, _: DiaryState, formData: FormData): Promise<DiaryState> {
+  const user = await ownChild(childId);
+  if (!user) return { error: "Child not found." };
+  const text = String(formData.get("note") ?? "").trim();
+  if (text.length > NOTE_MAX) return { error: `Keep notes under ${NOTE_MAX} characters, so the text to parents stays short.` };
+  const day = dayToDate(localDay());
+  if (!text) await db.diaryNote.deleteMany({ where: { childId, day } });
+  else await db.diaryNote.upsert({
+    where: { childId_day: { childId, day } },
+    create: { settingId: user.settingId, childId, day, text, updatedBy: user.name },
+    update: { text, updatedBy: user.name },
+  });
+  done(childId);
+  return { ok: Date.now() };
 }

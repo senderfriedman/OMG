@@ -59,12 +59,14 @@ statutory framework for childminders requires for daily running.
   the header and the app's colours are taken from it (buttons are darkened
   automatically so white text stays readable).
 - **Meals and sleep diary** — from the register, record what each child ate
-  (quick buttons from today's menu: all, most, some or none) and their naps.
+  (quick buttons from today's menu, including fruit and veg: all, most, some or
+  none), bottles (time and ml), naps and a short note for parents.
 - **Daily texts to parents (add-on)** — when a child is signed out, parents who
   have agreed get a text with what the child ate, when and how long they slept,
   and any accident that day. The OMG team switches the add-on on per client and
   sees texts and credits per month for billing. Texts go through The SMS Works
-  (set `SMSWORKS_API_KEY`), using plain characters to keep each text cheap.
+  (set `SMSWORKS_API_KEY`), using plain characters to keep each text cheap. The OMG team page can send a
+  test text and lists the latest texts with any error from the text service.
 - **Inspection readiness** — a guide score shown bottom left on every page,
   with a page listing what to work on by Ofsted inspection area. It combines
   records in the app (child records, collection, register, telling parents

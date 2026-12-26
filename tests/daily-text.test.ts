@@ -49,3 +49,14 @@ test("the childminder's number survives even a very long summary", () => {
   assert.ok(body.length <= 640);
   assert.ok(body.endsWith("Questions? Call us on 07700 900456"));
 });
+
+test("bottles and notes appear in the text", () => {
+  const body = buildDailyText({
+    childFirstName: "Leo", settingName: "Little Acorns", meals: [{ meal: "FRUIT_VEG", food: "Banana", amount: "all" }],
+    sleeps: [], accidents: [], signedOutAt: "17:10", settingPhone: "07700 900456",
+    bottles: [{ time: "10:00", ml: 150 }, { time: "14:30", ml: 120 }], notes: "  Loved the  sand tray!  ",
+  });
+  assert.match(body, /Bottles: 10:00 \(150ml\), 14:30 \(120ml\)/);
+  assert.match(body, /Notes: Loved the sand tray!/);
+  assert.ok(body.endsWith("Questions? Call us on 07700 900456"));
+});

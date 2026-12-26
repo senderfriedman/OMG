@@ -23,7 +23,7 @@ export default async function MenuDayPage({ params }: { params: Promise<{ day: s
           <strong>Allergies:</strong> {children.map((c) => `${c.firstName} (${c.allergies})`).join(" · ")}
         </p>
       )}
-      <MenuForm action={saveMenuDay.bind(null, day)} values={{ breakfast: m?.breakfast ?? "", morningSnack: m?.morningSnack ?? "", lunch: m?.lunch ?? "", afternoonSnack: m?.afternoonSnack ?? "", tea: m?.tea ?? "", notes: m?.notes ?? "" }} />
+      <MenuForm action={saveMenuDay.bind(null, day)} values={{ breakfast: m?.breakfast ?? "", morningSnack: m?.morningSnack ?? "", lunch: m?.lunch ?? "", afternoonSnack: m?.afternoonSnack ?? "", tea: m?.tea ?? "", fruitVeg: m?.fruitVeg ?? "", notes: m?.notes ?? "" }} />
     </div>
   );
 }

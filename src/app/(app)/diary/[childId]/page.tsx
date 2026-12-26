@@ -8,8 +8,8 @@ import { dayToDate, formatDay, formatTime, localDay, minutesBetween } from "@/li
 import { AMOUNT_LABEL, MEALS, mealLabel } from "@/lib/diary";
 import { durationText, ukMobile } from "@/lib/daily-text";
 import { dailyTextFor } from "@/lib/daily-text-send";
-import { addMeal, deleteMeal, deleteSleep, endSleep, resendDailyText, startSleep } from "../actions";
-import { OtherMeal, QuickMeal, SleepForm } from "./DiaryForms";
+import { addBottle, addMeal, deleteBottle, deleteMeal, deleteSleep, endSleep, resendDailyText, saveNote, startSleep } from "../actions";
+import { BottleForm, NoteForm, OtherMeal, QuickMeal, SleepForm } from "./DiaryForms";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +26,8 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
       photo: { select: { updatedAt: true } },
       diaryMeals: { where: { day }, orderBy: { createdAt: "asc" } },
       diarySleeps: { where: { day }, orderBy: { startAt: "asc" } },
+      diaryBottles: { where: { day }, orderBy: { at: "asc" } },
+      diaryNotes: { where: { day } },
       dailyTexts: { where: { day }, orderBy: { createdAt: "desc" } },
       contacts: { where: { dailyText: true }, orderBy: { sortOrder: "asc" } },
     },
@@ -75,6 +77,22 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
         )}
       </section>
 
+      <section className="card" aria-labelledby="bottle-h">
+        <h2 id="bottle-h" className="text-lg font-extrabold">🍼 Bottles</h2>
+        <div className="mt-2"><BottleForm action={addBottle.bind(null, child.id)} /></div>
+        {child.diaryBottles.length > 0 && (
+          <ul className="mt-4 divide-y divide-[#f3ebdf]">
+            {child.diaryBottles.map((b) => (
+              <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>{formatTime(b.at)} · <strong>{b.ml} ml</strong> <span className="text-sm text-gray-600">({b.recordedBy})</span></span>
+                <form action={deleteBottle.bind(null, child.id, b.id)}><SubmitButton className="btn-secondary min-h-9 px-3">Remove<span className="sr-only"> bottle at {formatTime(b.at)}</span></SubmitButton></form>
+              </li>
+            ))}
+            <li className="py-2 text-sm font-bold">Total today: {child.diaryBottles.reduce((n, b) => n + b.ml, 0)} ml</li>
+          </ul>
+        )}
+      </section>
+
       <section className="card" aria-labelledby="sleep-h">
         <h2 id="sleep-h" className="text-lg font-extrabold">😴 Sleep</h2>
         {asleep ? (
@@ -95,6 +113,11 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="card" aria-labelledby="notes-h">
+        <h2 id="notes-h" className="mb-2 text-lg font-extrabold">📝 Notes</h2>
+        <NoteForm action={saveNote.bind(null, child.id)} value={child.diaryNotes[0]?.text ?? ""} />
       </section>
 
       {text && (

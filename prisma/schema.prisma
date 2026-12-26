@@ -43,6 +43,8 @@ model Setting {
   documents          Document[]
   logo               SettingLogo?
   diaryMeals         DiaryMeal[]
+  diaryBottles       DiaryBottle[]
+  diaryNotes         DiaryNote[]
   diarySleeps        DiarySleep[]
   dailyTexts         DailyText[]
   riskItems          RiskCheckItem[]
@@ -118,6 +120,8 @@ model Child {
   observations        Observation[]
   photo               ChildPhoto?
   diaryMeals          DiaryMeal[]
+  diaryBottles        DiaryBottle[]
+  diaryNotes          DiaryNote[]
   diarySleeps         DiarySleep[]
   dailyTexts          DailyText[]
   progressChecks      ProgressCheck[]
@@ -331,6 +335,7 @@ model MenuDay {
   lunch          String   @default("")
   afternoonSnack String   @default("")
   tea            String   @default("")
+  fruitVeg       String   @default("")
   notes          String   @default("")
   updatedAt      DateTime @updatedAt
 
@@ -534,6 +539,7 @@ enum MealTime {
   LUNCH
   AFTERNOON_SNACK
   TEA
+  FRUIT_VEG
 }
 
 enum AmountEaten {
@@ -601,4 +607,35 @@ model DailyText {
 
   @@index([childId, day])
   @@index([settingId, createdAt])
+}
+
+// A bottle feed: when and how much (ml).
+model DiaryBottle {
+  id         String   @id @default(cuid())
+  settingId  String
+  setting    Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId    String
+  child      Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  day        DateTime @db.Date
+  at         DateTime
+  ml         Int
+  recordedBy String
+  createdAt  DateTime @default(now())
+
+  @@index([childId, day])
+}
+
+// Notes about a child's day, included in the daily text.
+model DiaryNote {
+  id         String   @id @default(cuid())
+  settingId  String
+  setting    Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  childId    String
+  child      Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  day        DateTime @db.Date
+  text       String
+  updatedBy  String
+  updatedAt  DateTime @updatedAt
+
+  @@unique([childId, day])
 }

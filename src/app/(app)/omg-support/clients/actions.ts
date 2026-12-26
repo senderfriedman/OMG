@@ -1,4 +1,6 @@
 "use server";
+import { sendSms } from "@/lib/sms";
+import { ukMobile } from "@/lib/daily-text";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -45,4 +47,15 @@ export async function setTextAddon(settingId: string, on: boolean) {
   await requireSupportTeam();
   await db.setting.update({ where: { id: settingId }, data: { textAddon: on } });
   revalidatePath("/omg-support/clients");
+}
+
+export type TestTextState = { result?: string; ok?: boolean };
+
+// Sends a one-off test text to check the SMS Works connection, and shows exactly what came back.
+export async function sendTestText(_: TestTextState, formData: FormData): Promise<TestTextState> {
+  await requireSupportTeam();
+  const to = ukMobile(String(formData.get("to") ?? ""));
+  if (!to) return { ok: false, result: "Enter a UK mobile number, like 07700 900123." };
+  const r = await sendSms("OMG", to, "Test text from the OMG app. If you can read this, daily texts are working.");
+  return r.ok ? { ok: true, result: `Sent. The SMS Works reference: ${r.ref || "(none given)"}. It should arrive within a minute.` } : { ok: false, result: r.error };
 }

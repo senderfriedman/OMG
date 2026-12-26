@@ -52,7 +52,7 @@ const shorten = (s: string, n: number) => (s.length > n ? s.slice(0, n - 3).trim
 
 export function buildDailyText(d: {
   childFirstName: string; settingName: string; meals: MealLine[]; sleeps: SleepLine[];
-  accidents: AccidentLine[]; signedOutAt: string;
+  accidents: AccidentLine[]; signedOutAt: string; settingPhone?: string;
 }) {
   const lines = [`${d.childFirstName}'s day at ${d.settingName}`];
   lines.push(d.meals.length ? "Ate: " + d.meals.map((m) => `${shorten(m.food, 40)} (${m.amount})`).join(", ") : "Meals: none recorded");
@@ -64,7 +64,12 @@ export function buildDailyText(d: {
   for (const a of d.accidents) lines.push(`Accident ${a.time}: ${shorten(a.injury, 80)}. First aid: ${shorten(a.firstAid, 60)}.`);
   if (d.accidents.length) lines.push("Please sign the accident record.");
   lines.push(`Collected ${d.signedOutAt}.`);
+  // Parents can't reply to the sender name, so end with the childminder's number.
+  // It is always kept: if the text is too long, the summary is shortened instead.
+  const phone = toSmsAlphabet(d.settingPhone ?? "");
+  const ending = phone ? `\nQuestions? Call us on ${phone}` : "";
   let body = toSmsAlphabet(lines.join("\n"));
-  if (body.length > MAX_TEXT_CHARS) body = body.slice(0, MAX_TEXT_CHARS - 3) + "...";
-  return body;
+  const room = MAX_TEXT_CHARS - ending.length;
+  if (body.length > room) body = body.slice(0, room - 3) + "...";
+  return body + ending;
 }

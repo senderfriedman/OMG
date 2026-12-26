@@ -43,6 +43,8 @@ export async function resetColours() {
 export async function saveTextSender(formData: FormData) {
   const user = await requireOwner();
   const value = String(formData.get("textSender") ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 11);
-  await db.setting.update({ where: { id: user.settingId }, data: { textSender: value } });
+  // The number parents are told to call, shown at the end of each text (blank keeps the current one).
+  const phone = String(formData.get("phone") ?? "").replace(/[^0-9+() ]/g, "").trim().slice(0, 20);
+  await db.setting.update({ where: { id: user.settingId }, data: { textSender: value, ...(phone.replace(/\D/g, "").length >= 10 ? { phone } : {}) } });
   revalidatePath("/setting");
 }

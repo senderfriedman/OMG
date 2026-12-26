@@ -23,7 +23,9 @@ test("summary has meals, sleep and accidents, in the cheap SMS alphabet", () => 
     sleeps: [{ start: "12:40", end: "13:55", minutes: 75 }],
     accidents: [{ time: "10:15", injury: "Small graze on left knee", firstAid: "Cleaned, plaster" }],
     signedOutAt: "17:10 by Priya Patel",
+    settingPhone: "07700 900456",
   });
+  assert.ok(body.endsWith("\nQuestions? Call us on 07700 900456"));
   assert.match(body, /Ate: Pasta bake - veggie \(most\), Fruit \(all\)/);
   assert.match(body, /Slept: 12:40-13:55 \(1h 15m\)/);
   assert.match(body, /Accident 10:15: Small graze/);
@@ -36,4 +38,14 @@ test("parts are counted the way the networks charge", () => {
   assert.equal(smsParts("a".repeat(161)), 2);
   assert.equal(smsParts("😀 hi"), 1);
   assert.equal(smsParts("😀" + "a".repeat(70)), 2);
+});
+
+test("the childminder's number survives even a very long summary", () => {
+  const body = buildDailyText({
+    childFirstName: "Ava", settingName: "Little Acorns",
+    meals: Array.from({ length: 30 }, (_, i) => ({ meal: "LUNCH", food: `Food number ${i}`, amount: "all" })),
+    sleeps: [], accidents: [], signedOutAt: "17:10", settingPhone: "07700 900456",
+  });
+  assert.ok(body.length <= 640);
+  assert.ok(body.endsWith("Questions? Call us on 07700 900456"));
 });

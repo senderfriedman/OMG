@@ -10,7 +10,7 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
   const child = await db.child.findFirst({
     where: { id: childId, settingId },
     include: {
-      setting: { select: { name: true, textSender: true, textAddon: true } },
+      setting: { select: { name: true, phone: true, textSender: true, textAddon: true } },
       contacts: { where: { dailyText: true }, orderBy: { sortOrder: "asc" } },
       diaryMeals: { where: { day }, orderBy: { createdAt: "asc" } },
       diarySleeps: { where: { day }, orderBy: { startAt: "asc" } },
@@ -27,6 +27,7 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
   const body = buildDailyText({
     childFirstName: child.firstName,
     settingName: child.setting.name,
+    settingPhone: child.setting.phone,
     meals: child.diaryMeals.map((m) => ({ meal: m.meal, food: m.food, amount: AMOUNT_LABEL[m.amount].toLowerCase() })),
     sleeps: child.diarySleeps.map((s) => ({ start: formatTime(s.startAt), end: s.endAt ? formatTime(s.endAt) : null, minutes: s.endAt ? minutesBetween(s.startAt, s.endAt) : null })),
     accidents: accidents.map((a) => ({ time: formatTime(a.occurredAt), injury: a.injury, firstAid: a.firstAid })),

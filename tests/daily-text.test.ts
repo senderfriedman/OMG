@@ -25,7 +25,7 @@ test("summary has meals, sleep and accidents, in the cheap SMS alphabet", () => 
     signedOutAt: "17:10 by Priya Patel",
     settingPhone: "07700 900456",
   });
-  assert.ok(body.endsWith("\nQuestions? Call us on 07700 900456. Please don't reply to this text."));
+  assert.ok(body.endsWith("\n\nCall us on 07700 900456. Please don't reply to this text."));
   assert.match(body, /\nMEALS\nLunch: Pasta bake - veggie \(most\)\nTea: Fruit \(all\)\n/);
   assert.match(body, /\nSLEEP\n12:40-13:55 \(1h 15m\)\n/);
   assert.match(body, /\nACCIDENT\n10:15 Small graze on left knee\. First aid: Cleaned, plaster\.\nPlease sign the accident record\./);
@@ -48,7 +48,7 @@ test("the childminder's number survives even a very long summary", () => {
     sleeps: [], accidents: [], signedOutAt: "17:10", settingPhone: "07700 900456",
   });
   assert.ok(body.length <= 640);
-  assert.ok(body.endsWith("Questions? Call us on 07700 900456. Please don't reply to this text."));
+  assert.ok(body.endsWith("\n\nCall us on 07700 900456. Please don't reply to this text."));
 });
 
 test("bottles and notes appear in the text", () => {
@@ -60,7 +60,7 @@ test("bottles and notes appear in the text", () => {
   assert.match(body, /\nBOTTLES\n10:00 - 150ml\n14:30 - 120ml\nTotal: 270ml\n/);
   assert.match(body, /\nNOTES\nLoved the sand tray!\n/);
   assert.match(body, /\nFruit\/veg: Banana \(all\)\n/);
-  assert.ok(body.endsWith("Questions? Call us on 07700 900456. Please don't reply to this text."));
+  assert.ok(body.endsWith("\n\nCall us on 07700 900456. Please don't reply to this text."));
 });
 
 test("meals follow the order of the day and empty sections are left out", () => {

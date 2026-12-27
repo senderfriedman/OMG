@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { dayToDate, isValidDay, weekStart } from "@/lib/time";
 import { parseAreas } from "@/lib/eyfs";
+import { isSession } from "@/lib/sessions";
 
 export type FormState = { error?: string };
 
@@ -12,10 +13,13 @@ function parse(formData: FormData) {
   const day = String(formData.get("day") ?? "");
   const time = String(formData.get("time") ?? "").trim();
   const title = String(formData.get("title") ?? "").trim();
+  const session = formData.get("session");
   if (!isValidDay(day)) return { error: "Choose the day." } as const;
+  if (!isSession(session)) return { error: "Choose morning or afternoon." } as const;
   if (time && !/^\d{2}:\d{2}$/.test(time)) return { error: "Enter the time as HH:MM, or leave it blank." } as const;
+  if (time && (session === "MORNING") !== time < "12:00") return { error: session === "MORNING" ? "A morning activity needs a time before 12:00." : "An afternoon activity needs a time from 12:00." } as const;
   if (!title) return { error: "Give the activity a name." } as const;
-  return { data: { day: dayToDate(day), time, title, details: String(formData.get("details") ?? "").trim(), areas: parseAreas(formData) }, day } as const;
+  return { data: { day: dayToDate(day), session, time, title, details: String(formData.get("details") ?? "").trim(), areas: parseAreas(formData) }, day } as const;
 }
 
 export async function createActivity(_: FormState, formData: FormData): Promise<FormState> {

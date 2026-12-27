@@ -37,7 +37,8 @@ statutory framework for childminders requires for daily running.
   snack) that repeats every week, with one-off changes for any date; shown
   alongside every current child's allergies and dietary needs.
 - **Planner** — a month calendar and a week view: a theme or focus for each
-  week, and activities on any day, each optionally tagged with EYFS areas,
+  week, and each day split into morning and afternoon activities, each
+  optionally tagged with EYFS areas,
   with a summary of areas covered that week.
 - **Reminders** — the register shows any medicine doses or accidents where the
   parent has not yet been told.

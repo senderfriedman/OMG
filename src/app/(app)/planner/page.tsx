@@ -9,6 +9,7 @@ import { AreaChips } from "@/components/AreaChips";
 import { PrintButton } from "@/components/PrintButton";
 import { deleteActivity, saveWeekTheme } from "./actions";
 import { ThemeForm } from "./ThemeForm";
+import { SESSIONS } from "@/lib/sessions";
 
 export const dynamic = "force-dynamic";
 
@@ -38,8 +39,8 @@ async function MonthView({ month }: { month?: string }) {
   const [activities, themes] = await Promise.all([
     db.plannedActivity.findMany({
       where: { settingId: user.settingId, day: { gte: dayToDate(weeks[0]), lte: dayToDate(lastDay) } },
-      orderBy: [{ day: "asc" }, { time: "asc" }, { createdAt: "asc" }],
-      select: { id: true, day: true, time: true, title: true },
+      orderBy: [{ day: "asc" }, { session: "asc" }, { time: "asc" }, { createdAt: "asc" }],
+      select: { id: true, day: true, session: true, time: true, title: true },
     }),
     db.weekTheme.findMany({ where: { settingId: user.settingId, weekStart: { in: weeks.map(dayToDate) } } }),
   ]);
@@ -65,6 +66,7 @@ async function MonthView({ month }: { month?: string }) {
         <PrintButton />
       </div>
       <h2 className="print-only text-xl font-extrabold">{formatMonth(first)}</h2>
+      <p className="text-sm text-gray-600">{SESSIONS.map((x) => <span key={x.key} className="me-4"><span aria-hidden="true">{x.icon}</span> {x.label}</span>)}</p>
 
       <div className="space-y-3">
         {weeks.map((mon) => {
@@ -92,10 +94,15 @@ async function MonthView({ month }: { month?: string }) {
                       </div>
                       {list.length > 0 && (
                         <ul className="mt-1 space-y-1">
-                          {list.slice(0, 3).map((a) => (
-                            <li key={a.id}><Link href={`/planner/${a.id}`} className="block truncate rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-950 hover:bg-amber-200">{a.time && `${a.time} `}{a.title}</Link></li>
-                          ))}
-                          {list.length > 3 && <li><Link href={`/planner?view=week&week=${mon}`} className="text-xs font-bold text-violet-800 underline">+{list.length - 3} more</Link></li>}
+                          {list.slice(0, 4).map((a) => {
+                            const x = SESSIONS.find((y) => y.key === a.session)!;
+                            return (
+                              <li key={a.id}><Link href={`/planner/${a.id}`} className={`block truncate rounded-lg px-2 py-0.5 text-xs font-bold hover:brightness-95 ${a.session === "MORNING" ? "bg-amber-100 text-amber-950" : "bg-sky-100 text-sky-950"}`}>
+                                <span aria-hidden="true">{x.icon} </span><span className="sr-only">{x.label}: </span>{a.time && `${a.time} `}{a.title}
+                              </Link></li>
+                            );
+                          })}
+                          {list.length > 4 && <li><Link href={`/planner?view=week&week=${mon}`} className="text-xs font-bold text-violet-800 underline">+{list.length - 4} more</Link></li>}
                         </ul>
                       )}
                     </li>
@@ -117,7 +124,7 @@ async function WeekView({ week }: { week?: string }) {
   const [activities, theme] = await Promise.all([
     db.plannedActivity.findMany({
       where: { settingId: user.settingId, day: { gte: dayToDate(days[0]), lte: dayToDate(days[4]) } },
-      orderBy: [{ day: "asc" }, { time: "asc" }, { createdAt: "asc" }],
+      orderBy: [{ day: "asc" }, { session: "asc" }, { time: "asc" }, { createdAt: "asc" }],
     }),
     db.weekTheme.findUnique({ where: { settingId_weekStart: { settingId: user.settingId, weekStart: dayToDate(monday) } } }),
   ]);
@@ -155,26 +162,36 @@ async function WeekView({ week }: { week?: string }) {
           return (
             <section key={d} className={`card flex min-w-0 flex-col p-4 sm:p-4 ${d === today ? "border-violet-300" : ""}`}>
               <h2 className="mb-2 font-extrabold">{formatShortDay(d)}{d === today && <span className="pill ml-1 bg-violet-100 text-violet-800">Today</span>}</h2>
-              {list.length === 0 ? (
-                <p className="text-sm text-gray-500">Nothing planned</p>
-              ) : (
-                <ul className="space-y-2">
-                  {list.map((a) => (
-                    <li key={a.id} className="rounded-xl border border-gray-100 bg-gray-50 p-3 text-sm">
-                      <p className="break-words font-extrabold">{a.time && <span className="mr-1 text-violet-800">{a.time}</span>}{a.title}</p>
-                      {a.details && <p className="mt-1 whitespace-pre-line break-words">{a.details}</p>}
-                      <div className="mt-1"><AreaChips areas={a.areas} /></div>
-                      <div className="no-print mt-2 flex gap-3">
-                        <Link className="text-violet-800 underline" href={`/planner/${a.id}`}>Edit<span className="sr-only"> {a.title}</span></Link>
-                        <form action={deleteActivity.bind(null, a.id)}>
-                          <button className="text-rose-700 underline" type="submit">Delete<span className="sr-only"> {a.title}</span></button>
-                        </form>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <Link className="btn-secondary no-print mt-auto self-start" href={`/planner/new?day=${d}`}>+ Add<span className="sr-only"> activity on {formatShortDay(d)}</span></Link>
+              <div className="flex flex-col gap-3">
+                {SESSIONS.map((x) => {
+                  const part = list.filter((a) => a.session === x.key);
+                  return (
+                    <div key={x.key} className={`flex flex-col rounded-2xl p-2 ${x.key === "MORNING" ? "bg-amber-50" : "bg-sky-50"}`}>
+                      <h3 className="mb-1 text-sm font-extrabold text-gray-700"><span aria-hidden="true">{x.icon}</span> {x.label}</h3>
+                      {part.length === 0 ? (
+                        <p className="text-sm text-gray-500">Nothing planned</p>
+                      ) : (
+                        <ul className="space-y-2">
+                          {part.map((a) => (
+                            <li key={a.id} className="rounded-xl border border-gray-100 bg-white p-3 text-sm">
+                              <p className="break-words font-extrabold">{a.time && <span className="mr-1 text-violet-800">{a.time}</span>}{a.title}</p>
+                              {a.details && <p className="mt-1 whitespace-pre-line break-words">{a.details}</p>}
+                              <div className="mt-1"><AreaChips areas={a.areas} /></div>
+                              <div className="no-print mt-2 flex gap-3">
+                                <Link className="text-violet-800 underline" href={`/planner/${a.id}`}>Edit<span className="sr-only"> {a.title}</span></Link>
+                                <form action={deleteActivity.bind(null, a.id)}>
+                                  <button className="text-rose-700 underline" type="submit">Delete<span className="sr-only"> {a.title}</span></button>
+                                </form>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <Link className="no-print mt-2 self-start text-sm font-bold text-violet-800 underline" href={`/planner/new?day=${d}&session=${x.key}`}>+ Add<span className="sr-only"> {x.label.toLowerCase()} activity on {formatShortDay(d)}</span></Link>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
           );
         })}

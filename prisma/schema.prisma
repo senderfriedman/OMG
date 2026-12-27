@@ -361,6 +361,7 @@ model PlannedActivity {
   settingId   String
   setting     Setting    @relation(fields: [settingId], references: [id], onDelete: Cascade)
   day         DateTime   @db.Date
+  session     DaySession @default(MORNING)
   time        String     @default("") // optional HH:mm
   title       String
   details     String     @default("")
@@ -370,6 +371,11 @@ model PlannedActivity {
   createdAt   DateTime   @default(now())
 
   @@index([settingId, day])
+}
+
+enum DaySession {
+  MORNING
+  AFTERNOON
 }
 
 enum CaseType {

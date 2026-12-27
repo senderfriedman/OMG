@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SESSIONS } from "@/lib/sessions";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { addDays, dayToDate, formatDay, formatShortDay, formatTime, localDay, weekStart } from "@/lib/time";
@@ -45,7 +46,7 @@ export default async function DashboardPage() {
       orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
     }),
     db.attendance.findMany({ where: { settingId: user.settingId, day }, orderBy: { signInAt: "asc" } }),
-    db.plannedActivity.findMany({ where: { settingId: user.settingId, day: dayToDate(planDay) }, orderBy: [{ time: "asc" }, { createdAt: "asc" }] }),
+    db.plannedActivity.findMany({ where: { settingId: user.settingId, day: dayToDate(planDay) }, orderBy: [{ session: "asc" }, { time: "asc" }, { createdAt: "asc" }] }),
     db.weekTheme.findUnique({ where: { settingId_weekStart: { settingId: user.settingId, weekStart: dayToDate(weekStart(planDay)) } } }),
     menuFor(user.settingId, planDay),
     db.medicineDose.count({ where: { settingId: user.settingId, parentInformedAt: null } }),
@@ -151,16 +152,29 @@ export default async function DashboardPage() {
             {activities.length === 0 ? (
               <p className="text-sm text-gray-500">Nothing planned yet. <Link className={linkCls} href={`/planner/new?day=${planDay}`}>Plan an activity</Link></p>
             ) : (
-              <ol className="relative space-y-3 border-s border-gray-200 ps-4">
-                {activities.map((a) => (
-                  <li key={a.id} className="relative">
-                    <span aria-hidden="true" className="absolute -start-[1.32rem] top-1.5 h-2 w-2 rounded-full bg-violet-500" />
-                    <p className="text-xs font-semibold text-gray-500">{a.time || "Any time"}</p>
-                    <p className="break-words text-sm font-semibold">{a.title}</p>
-                    {a.areas.length > 0 && <div className="mt-1"><AreaChips areas={a.areas} /></div>}
-                  </li>
-                ))}
-              </ol>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {SESSIONS.map((x) => {
+                  const part = activities.filter((a) => a.session === x.key);
+                  return (
+                    <div key={x.key} className={`min-w-0 rounded-2xl p-3 ${x.key === "MORNING" ? "bg-amber-50" : "bg-sky-50"}`}>
+                      <h3 className="mb-2 text-sm font-extrabold text-gray-700"><span aria-hidden="true">{x.icon}</span> {x.label}</h3>
+                      {part.length === 0 ? (
+                        <p className="text-sm text-gray-500">Nothing planned</p>
+                      ) : (
+                        <ul className="space-y-2">
+                          {part.map((a) => (
+                            <li key={a.id}>
+                              {a.time && <p className="text-xs font-semibold text-gray-500">{a.time}</p>}
+                              <p className="break-words text-sm font-semibold">{a.title}</p>
+                              {a.areas.length > 0 && <div className="mt-1"><AreaChips areas={a.areas} /></div>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </section>
 

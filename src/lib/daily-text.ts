@@ -51,26 +51,53 @@ export function durationText(mins: number) {
 
 const shorten = (s: string, n: number) => (s.length > n ? s.slice(0, n - 3).trimEnd() + "..." : s);
 
+// Short meal names for the text, in the order meals happen.
+const MEAL_ORDER: [string, string][] = [
+  ["BREAKFAST", "Breakfast"], ["MORNING_SNACK", "AM snack"], ["LUNCH", "Lunch"],
+  ["AFTERNOON_SNACK", "PM snack"], ["TEA", "Tea"], ["FRUIT_VEG", "Fruit/veg"],
+];
+
+/**
+ * The daily summary, laid out in sections (MEALS, BOTTLES, SLEEP, ACCIDENT, NOTES).
+ * Sections with nothing in them are left out, except meals and sleep.
+ */
 export function buildDailyText(d: {
   childFirstName: string; settingName: string; meals: MealLine[]; sleeps: SleepLine[];
   accidents: AccidentLine[]; signedOutAt: string; settingPhone?: string; bottles?: BottleLine[]; notes?: string;
+  dayLabel?: string;
 }) {
-  const lines = [`${d.childFirstName}'s day at ${d.settingName}`];
-  lines.push(d.meals.length ? "Ate: " + d.meals.map((m) => `${shorten(m.food, 40)} (${m.amount})`).join(", ") : "Meals: none recorded");
-  if (d.bottles?.length) lines.push("Bottles: " + d.bottles.map((b) => `${b.time} (${b.ml}ml)`).join(", "));
-  lines.push(
-    d.sleeps.length
-      ? "Slept: " + d.sleeps.map((s) => (s.end ? `${s.start}-${s.end}${s.minutes != null ? ` (${durationText(s.minutes)})` : ""}` : `from ${s.start}`)).join(", ")
-      : "Slept: no nap today",
-  );
-  for (const a of d.accidents) lines.push(`Accident ${a.time}: ${shorten(a.injury, 80)}. First aid: ${shorten(a.firstAid, 60)}.`);
-  if (d.accidents.length) lines.push("Please sign the accident record.");
-  if (d.notes?.trim()) lines.push(`Notes: ${d.notes.trim().replace(/\s+/g, " ")}`);
-  lines.push(`Collected ${d.signedOutAt}.`);
-  // Parents can't reply to the sender name, so end with the childminder's number.
-  // It is always kept: if the text is too long, the summary is shortened instead.
+  const lines = [`${d.childFirstName}'s day at ${d.settingName}${d.dayLabel ? ` - ${d.dayLabel}` : ""}`];
+  const section = (title: string, rows: string[]) => lines.push("", title, ...rows);
+
+  const meals = MEAL_ORDER.flatMap(([key, label]) => {
+    const foods = d.meals.filter((m) => m.meal === key);
+    return foods.length ? [`${label}: ${foods.map((m) => `${shorten(m.food, 40)} (${m.amount})`).join(", ")}`] : [];
+  });
+  section("MEALS", meals.length ? meals : ["None recorded"]);
+
+  if (d.bottles?.length) {
+    const total = d.bottles.reduce((n, b) => n + b.ml, 0);
+    section("BOTTLES", [...d.bottles.map((b) => `${b.time} - ${b.ml}ml`), ...(d.bottles.length > 1 ? [`Total: ${total}ml`] : [])]);
+  }
+
+  section("SLEEP", d.sleeps.length
+    ? d.sleeps.map((s) => (s.end ? `${s.start}-${s.end}${s.minutes != null ? ` (${durationText(s.minutes)})` : ""}` : `Asleep from ${s.start}`))
+    : ["No nap today"]);
+
+  if (d.accidents.length) {
+    section(d.accidents.length > 1 ? "ACCIDENTS" : "ACCIDENT", [
+      ...d.accidents.map((a) => `${a.time} ${shorten(a.injury, 80)}. First aid: ${shorten(a.firstAid, 60)}.`),
+      "Please sign the accident record.",
+    ]);
+  }
+
+  if (d.notes?.trim()) section("NOTES", [d.notes.trim().replace(/\s+/g, " ")]);
+
+  lines.push("", `Collected ${d.signedOutAt}`);
+
+  // Replies don't reach the childminder, so end with their number. It is always kept:
+  // if the text is too long, the summary above is shortened instead.
   const phone = toSmsAlphabet(d.settingPhone ?? "");
-  // Replies to the text don't reach the childminder, so say so.
   const ending = phone ? `\nQuestions? Call us on ${phone}. Please don't reply to this text.` : "\nPlease don't reply to this text.";
   let body = toSmsAlphabet(lines.join("\n"));
   const room = MAX_TEXT_CHARS - ending.length;

@@ -26,11 +26,12 @@ test("summary has meals, sleep and accidents, in the cheap SMS alphabet", () => 
     settingPhone: "07700 900456",
   });
   assert.ok(body.endsWith("\nQuestions? Call us on 07700 900456. Please don't reply to this text."));
-  assert.match(body, /Ate: Pasta bake - veggie \(most\), Fruit \(all\)/);
-  assert.match(body, /Slept: 12:40-13:55 \(1h 15m\)/);
-  assert.match(body, /Accident 10:15: Small graze/);
+  assert.match(body, /\nMEALS\nLunch: Pasta bake - veggie \(most\)\nTea: Fruit \(all\)\n/);
+  assert.match(body, /\nSLEEP\n12:40-13:55 \(1h 15m\)\n/);
+  assert.match(body, /\nACCIDENT\n10:15 Small graze on left knee\. First aid: Cleaned, plaster\.\nPlease sign the accident record\./);
+  assert.match(body, /\nCollected 17:10 by Priya Patel\n/);
   assert.equal(toSmsAlphabet(body), body);
-  assert.ok(smsParts(body) <= 2, `parts=${smsParts(body)}`);
+  assert.ok(smsParts(body) <= 3, `parts=${smsParts(body)}`);
 });
 
 test("parts are counted the way the networks charge", () => {
@@ -56,7 +57,19 @@ test("bottles and notes appear in the text", () => {
     sleeps: [], accidents: [], signedOutAt: "17:10", settingPhone: "07700 900456",
     bottles: [{ time: "10:00", ml: 150 }, { time: "14:30", ml: 120 }], notes: "  Loved the  sand tray!  ",
   });
-  assert.match(body, /Bottles: 10:00 \(150ml\), 14:30 \(120ml\)/);
-  assert.match(body, /Notes: Loved the sand tray!/);
+  assert.match(body, /\nBOTTLES\n10:00 - 150ml\n14:30 - 120ml\nTotal: 270ml\n/);
+  assert.match(body, /\nNOTES\nLoved the sand tray!\n/);
+  assert.match(body, /\nFruit\/veg: Banana \(all\)\n/);
   assert.ok(body.endsWith("Questions? Call us on 07700 900456. Please don't reply to this text."));
+});
+
+test("meals follow the order of the day and empty sections are left out", () => {
+  const body = buildDailyText({
+    childFirstName: "Mia", settingName: "Little Acorns", dayLabel: "Sun 27 Dec",
+    meals: [{ meal: "TEA", food: "Soup", amount: "some" }, { meal: "BREAKFAST", food: "Toast", amount: "all" }, { meal: "LUNCH", food: "Pasta", amount: "most" }, { meal: "LUNCH", food: "Peas", amount: "none" }],
+    sleeps: [], accidents: [], signedOutAt: "17:10",
+  });
+  assert.ok(body.startsWith("Mia's day at Little Acorns - Sun 27 Dec\n\nMEALS\nBreakfast: Toast (all)\nLunch: Pasta (most), Peas (none)\nTea: Soup (some)\n"));
+  assert.match(body, /\nSLEEP\nNo nap today\n/);
+  assert.ok(!/BOTTLES|ACCIDENT|NOTES/.test(body));
 });

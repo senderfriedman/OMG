@@ -29,6 +29,7 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
   const body = buildDailyText({
     childFirstName: child.firstName,
     settingName: child.setting.name,
+    dayLabel: new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(day),
     settingPhone: child.setting.phone,
     bottles: child.diaryBottles.map((b) => ({ time: formatTime(b.at), ml: b.ml })),
     notes: child.diaryNotes[0]?.text ?? "",

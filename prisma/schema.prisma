@@ -41,6 +41,8 @@ model Setting {
   supportCases       SupportCase[]
   readinessChecks    ReadinessCheck[]
   documents          Document[]
+  menuWeek           MenuWeekday[]
+  weekThemes         WeekTheme[]
   logo               SettingLogo?
   diaryMeals         DiaryMeal[]
   diaryBottles       DiaryBottle[]
@@ -325,17 +327,16 @@ model ProgressCheck {
 }
 
 // Planned food for one day.
+// A change to the weekly menu for one particular date.
 model MenuDay {
   id             String   @id @default(cuid())
   settingId      String
   setting        Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
   day            DateTime @db.Date
   breakfast      String   @default("")
-  morningSnack   String   @default("")
-  lunch          String   @default("")
-  afternoonSnack String   @default("")
-  tea            String   @default("")
+  dinner         String   @default("")
   fruitVeg       String   @default("")
+  snack          String   @default("")
   notes          String   @default("")
   updatedAt      DateTime @updatedAt
 
@@ -451,6 +452,10 @@ model Document {
   mimeType     String
   size         Int
   data         Bytes // kept in the database: Render's disk is wiped on each deploy
+  copies       Int              @default(1) // printing instructions
+  printColour  PrintColour      @default(ANY)
+  doubleSided  Boolean          @default(false)
+  printNotes   String           @default("")
   uploadedById String?
   uploadedBy   User?            @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
   createdAt    DateTime         @default(now())
@@ -535,11 +540,9 @@ model SettingLogo {
 
 enum MealTime {
   BREAKFAST
-  MORNING_SNACK
-  LUNCH
-  AFTERNOON_SNACK
-  TEA
+  DINNER
   FRUIT_VEG
+  SNACK
 }
 
 enum AmountEaten {
@@ -638,4 +641,38 @@ model DiaryNote {
   updatedAt  DateTime @updatedAt
 
   @@unique([childId, day])
+}
+
+// The weekly menu, Monday (1) to Friday (5). It repeats every week unless a day is changed.
+model MenuWeekday {
+  id        String   @id @default(cuid())
+  settingId String
+  setting   Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  weekday   Int
+  breakfast String   @default("")
+  dinner    String   @default("")
+  fruitVeg  String   @default("")
+  snack     String   @default("")
+  updatedAt DateTime @updatedAt
+
+  @@unique([settingId, weekday])
+}
+
+// The theme or focus for one week of the planner (weekStart is the Monday).
+model WeekTheme {
+  id        String   @id @default(cuid())
+  settingId String
+  setting   Setting  @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  weekStart DateTime @db.Date
+  theme     String
+  notes     String   @default("")
+  updatedAt DateTime @updatedAt
+
+  @@unique([settingId, weekStart])
+}
+
+enum PrintColour {
+  ANY
+  COLOUR
+  BLACK_WHITE
 }

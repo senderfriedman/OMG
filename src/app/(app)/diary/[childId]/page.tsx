@@ -8,6 +8,7 @@ import { dayToDate, formatDay, formatTime, localDay, minutesBetween } from "@/li
 import { AMOUNT_LABEL, MEALS, mealLabel } from "@/lib/diary";
 import { durationText, ukMobile } from "@/lib/daily-text";
 import { dailyTextFor } from "@/lib/daily-text-send";
+import { menuFor } from "@/lib/menu";
 import { addBottle, addMeal, deleteBottle, deleteMeal, deleteSleep, endSleep, resendDailyText, saveNote, startSleep } from "../actions";
 import { BottleForm, NoteForm, OtherMeal, QuickMeal, SleepForm } from "./DiaryForms";
 
@@ -33,8 +34,8 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
     },
   });
   if (!child) notFound();
-  const menu = await db.menuDay.findUnique({ where: { settingId_day: { settingId: user.settingId, day } } });
-  const planned = MEALS.flatMap((m) => (menu?.[m.menuField] ? [{ ...m, food: menu[m.menuField] }] : []));
+  const menu = await menuFor(user.settingId, today);
+  const planned = MEALS.flatMap((m) => (menu[m.menuField] ? [{ ...m, food: menu[m.menuField] }] : []));
   const asleep = child.diarySleeps.find((s) => !s.endAt);
   const name = `${child.firstName} ${child.lastName}`;
   const text = user.setting.textAddon ? await dailyTextFor(user.settingId, child.id, day) : null;

@@ -4,8 +4,9 @@ import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
 import { CATEGORIES } from "@/lib/documents";
 import type { FormState } from "./actions";
+import { PrintFields } from "./PrintFields";
 
-export function UploadForm({ action, canShareWithAll }: { action: (s: FormState, d: FormData) => Promise<FormState>; canShareWithAll: boolean }) {
+export function UploadForm({ action }: { action: (s: FormState, d: FormData) => Promise<FormState> }) {
   const { state, formAction, onSubmit, pending } = useActionForm(action, {} as FormState);
   return (
     <form key={state.uploaded} action={formAction} onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
@@ -25,11 +26,7 @@ export function UploadForm({ action, canShareWithAll }: { action: (s: FormState,
           {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
         </select>
       </div>
-      {canShareWithAll && (
-        <label className="flex items-center gap-2 sm:col-span-2">
-          <input type="checkbox" name="forAll" className="h-5 w-5" /> Share with every OMG client (appears under From OMG)
-        </label>
-      )}
+      <div className="sm:col-span-2"><PrintFields idPrefix="up" /></div>
       <div className="sm:col-span-2"><SubmitButton pending={pending}>Upload</SubmitButton></div>
     </form>
   );

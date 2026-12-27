@@ -15,18 +15,21 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     db.settingLogo.findUnique({ where: { settingId: user.settingId }, select: { updatedAt: true } }),
   ]);
   const theme = themeCss(user.setting.brandColor);
-  const links = [
-    { href: "/register", label: "Register", icon: "📋" },
-    { href: "/children", label: "Children", icon: "🧸" },
+  const main = [
+    { href: "/", label: "Dashboard", icon: "🏠" },
+    { href: "/register", label: "Register", icon: "📋", also: ["/records", "/diary"] },
+    { href: "/children", label: "Child profiles", icon: "🧸" },
     { href: "/medicines", label: "Medicines", icon: "💊" },
     { href: "/accidents", label: "Accidents", icon: "🩹" },
     { href: "/development", label: "Development", icon: "🌱" },
     { href: "/menu", label: "Menu", icon: "🍎" },
-    { href: "/planner", label: "Planner", icon: "🎨" },
-    { href: "/records", label: "Daily records", icon: "📅" },
+    { href: "/planner", label: "Planner", icon: "🗓️" },
+  ];
+  const more = [
     { href: "/risk", label: "Risk checks", icon: "🦺" },
     { href: "/documents", label: "Documents", icon: "🖨️" },
-    ...(user.role === "OWNER" ? [{ href: "/staff", label: "Staff", icon: "👋" }, { href: "/setting", label: "Logo", icon: "🎨" }] : []),
+    { href: "/readiness", label: "Inspection readiness", icon: "⭐" },
+    ...(user.role === "OWNER" ? [{ href: "/setting", label: "Settings", icon: "⚙️" }] : []),
     ...(isSupportTeam(user.email) ? [{ href: "/omg-support", label: "OMG team", icon: "🛟" }] : []),
   ];
   return (
@@ -35,22 +38,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {theme && <style>{theme}</style>}
       <header className="no-print px-3 pt-3">
         <div className="mx-auto max-w-6xl rounded-3xl border-2 border-[#f0e6d6] bg-white px-4 py-3 shadow-[0_4px_0_#f0e6d6]">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-            <Link href="/register" className="flex min-w-0 items-center gap-3 break-words text-xl font-black tracking-tight text-violet-700 sm:text-2xl">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/" className="flex min-w-0 flex-1 items-center gap-3 break-words text-lg font-black tracking-tight text-violet-700 sm:text-2xl">
               {logo && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="" className="h-12 w-auto max-w-40 shrink-0 object-contain sm:h-14" />
+                <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="" className="h-11 w-auto max-w-36 shrink-0 object-contain sm:h-12" />
               )}
               <span className="min-w-0">{user.setting.name}</span>
             </Link>
-            <div className="ml-auto flex items-center gap-3 text-sm">
-              <span className="font-bold text-[#4a4560]">Hi, {user.name.split(" ")[0]}!</span>
+            <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
+              <span className="hidden font-bold text-[#4a4560] sm:inline">Hi, {user.name.split(" ")[0]}!</span>
               <form action={logout}>
                 <button className="btn-secondary min-h-9 px-4" type="submit">Sign out</button>
               </form>
             </div>
-            <div className="w-full">
-              <NavLinks links={links} />
+            <div className="w-full border-t-2 border-[#f3ebdf] pt-2">
+              <NavLinks main={main} more={more} />
             </div>
           </div>
         </div>

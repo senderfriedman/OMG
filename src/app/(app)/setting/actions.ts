@@ -48,3 +48,19 @@ export async function saveTextSender(formData: FormData) {
   await db.setting.update({ where: { id: user.settingId }, data: { textSender: value, ...(phone.replace(/\D/g, "").length >= 10 ? { phone } : {}) } });
   revalidatePath("/setting");
 }
+
+export type DetailsState = { error?: string; saved?: number };
+
+// The setting's name, address, phone number and Ofsted number.
+export async function saveSettingDetails(_: DetailsState, formData: FormData): Promise<DetailsState> {
+  const user = await requireOwner();
+  const get = (k: string) => String(formData.get(k) ?? "").trim();
+  const name = get("name"), address = get("address"), phone = get("phone"), ofstedNumber = get("ofstedNumber");
+  if (!name || name.length > 100) return { error: "Enter your setting's name (up to 100 characters)." };
+  if (!address || address.length > 300) return { error: "Enter your setting's address." };
+  if (phone.replace(/\D/g, "").length < 10 || phone.length > 20 || /[^0-9+() ]/.test(phone)) return { error: "Enter a phone number with at least 10 digits." };
+  if (ofstedNumber.length > 20) return { error: "The Ofsted number looks too long." };
+  await db.setting.update({ where: { id: user.settingId }, data: { name, address, phone, ofstedNumber: ofstedNumber || null } });
+  revalidatePath("/", "layout");
+  return { saved: Date.now() };
+}

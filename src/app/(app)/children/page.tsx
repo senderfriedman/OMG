@@ -23,7 +23,7 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageTitle icon="🧸">Children</PageTitle>
+        <PageTitle icon="🧸">Child profiles</PageTitle>
         <div className="flex gap-2">
           <Link className="btn-secondary" href={showLeft ? "/children" : "/children?show=all"}>
             {showLeft ? "Hide children who have left" : "Show children who have left"}

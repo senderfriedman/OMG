@@ -117,3 +117,29 @@ export function resolveTime(raw: FormDataEntryValue | null): Date | { error: str
   if (at.getTime() > Date.now() + 60_000) return { error: "The time cannot be in the future." };
   return at;
 }
+
+/** The first day (YYYY-MM-01) of the month containing the given day. */
+export const monthStart = (day: string) => `${day.slice(0, 7)}-01`;
+
+/** The same day of the month n months later, clamped to the month's first day. */
+export function addMonths(day: string, n: number): string {
+  const d = dayToDate(monthStart(day));
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The Mondays of every week that has a weekday in the given month. */
+export function monthWeeks(day: string): string[] {
+  const first = monthStart(day);
+  const month = first.slice(0, 7);
+  const weeks: string[] = [];
+  for (let mon = weekStart(first); ; mon = addDays(mon, 7)) {
+    if (weekDays(mon).every((d) => d.slice(0, 7) > month)) break;
+    if (weekDays(mon).some((d) => d.slice(0, 7) === month)) weeks.push(mon);
+  }
+  return weeks;
+}
+
+export function formatMonth(day: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", month: "long", year: "numeric" }).format(dayToDate(day));
+}

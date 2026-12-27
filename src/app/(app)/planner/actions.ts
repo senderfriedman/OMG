@@ -24,7 +24,8 @@ export async function createActivity(_: FormState, formData: FormData): Promise<
   if ("error" in r) return { error: r.error };
   await db.plannedActivity.create({ data: { ...r.data, settingId: user.settingId, createdById: user.id } });
   revalidatePath("/planner");
-  redirect(`/planner?week=${weekStart(r.day)}`);
+  revalidatePath("/");
+  redirect(`/planner?view=week&week=${weekStart(r.day)}`);
 }
 
 export async function updateActivity(id: string, _: FormState, formData: FormData): Promise<FormState> {
@@ -35,7 +36,8 @@ export async function updateActivity(id: string, _: FormState, formData: FormDat
   if ("error" in r) return { error: r.error };
   await db.plannedActivity.update({ where: { id }, data: r.data });
   revalidatePath("/planner");
-  redirect(`/planner?week=${weekStart(r.day)}`);
+  revalidatePath("/");
+  redirect(`/planner?view=week&week=${weekStart(r.day)}`);
 }
 
 export async function deleteActivity(id: string) {
@@ -44,4 +46,31 @@ export async function deleteActivity(id: string) {
   if (!a) return;
   await db.plannedActivity.delete({ where: { id } });
   revalidatePath("/planner");
+  revalidatePath("/");
+}
+
+export type ThemeState = { error?: string; saved?: number };
+
+// The theme for a week. Saving an empty theme removes it.
+export async function saveWeekTheme(monday: string, _: ThemeState, formData: FormData): Promise<ThemeState> {
+  const user = await requireUser();
+  if (!isValidDay(monday)) return { error: "Invalid week." };
+  const weekStartDate = dayToDate(weekStart(monday));
+  const theme = String(formData.get("theme") ?? "").trim();
+  const notes = String(formData.get("notes") ?? "").trim();
+  if (theme.length > 80) return { error: "Keep the theme under 80 characters." };
+  if (notes.length > 500) return { error: "Keep the notes under 500 characters." };
+  if (!theme && !notes) {
+    await db.weekTheme.deleteMany({ where: { settingId: user.settingId, weekStart: weekStartDate } });
+  } else {
+    if (!theme) return { error: "Give the week a theme, or clear both boxes to remove it." };
+    await db.weekTheme.upsert({
+      where: { settingId_weekStart: { settingId: user.settingId, weekStart: weekStartDate } },
+      create: { settingId: user.settingId, weekStart: weekStartDate, theme, notes },
+      update: { theme, notes },
+    });
+  }
+  revalidatePath("/planner");
+  revalidatePath("/");
+  return { saved: Date.now() };
 }

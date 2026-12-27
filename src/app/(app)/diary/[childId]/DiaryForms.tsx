@@ -43,7 +43,7 @@ export function OtherMeal({ action, meals }: { action: Action; meals: { value: s
     <form key={state.ok} action={formAction} onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[11rem_1fr_9rem_auto] sm:items-end">
       <div className="sm:col-span-4"><FormError message={state.error} /></div>
       <div><label className="label" htmlFor="om-meal">Meal</label>
-        <select className="input" id="om-meal" name="meal" defaultValue="LUNCH">{meals.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></div>
+        <select className="input" id="om-meal" name="meal" defaultValue="DINNER">{meals.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}</select></div>
       <div><label className="label" htmlFor="om-food">Food</label><input className="input" id="om-food" name="food" maxLength={120} required placeholder="e.g. Packed lunch from home" /></div>
       <div><label className="label" htmlFor="om-amount">How much</label>
         <select className="input" id="om-amount" name="amount" defaultValue="ALL">{AMOUNTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>

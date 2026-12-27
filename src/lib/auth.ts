@@ -55,6 +55,6 @@ export async function requireUser(): Promise<CurrentUser> {
 
 export async function requireOwner(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (user.role !== "OWNER") redirect("/register");
+  if (user.role !== "OWNER") redirect("/");
   return user;
 }

@@ -26,7 +26,10 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <div className="no-print flex flex-wrap items-end justify-between gap-3">
-        <PageTitle icon="📅">Daily records</PageTitle>
+        <div>
+          <Link className="text-violet-800 underline" href="/register">← Register</Link>
+          <div className="mt-2"><PageTitle icon="📅">Past days</PageTitle></div>
+        </div>
         <form className="flex flex-wrap items-end gap-2">
           <Link className="btn-secondary" href={`/records?day=${iso(prev)}`}>← Previous day</Link>
           <div>

@@ -50,6 +50,10 @@ body {
   @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold;
 }
 
+@media screen {
+  .print-only { display: none !important; }
+}
+
 @media print {
   .no-print { display: none !important; }
   body { background: white; }

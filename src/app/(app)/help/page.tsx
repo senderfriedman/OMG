@@ -8,9 +8,8 @@ import { STATUS_CLASS, STATUS_LABEL, TYPE_LABEL } from "@/lib/support";
 export const dynamic = "force-dynamic";
 
 const FAQS = [
-  { q: "How do I add my assistant?", a: "The childminder can add assistants on the Staff page. Each assistant gets their own sign-in." },
-  { q: "I made a mistake on the register. Can I fix it?", a: "Yes. The childminder can correct a sign-in or sign-out time from Daily records. A note of who changed it, when and why is added to the record." },
-  { q: "Can I print records?", a: "Yes. Daily records, the menu, the planner, medicine and accident records, learning journeys and progress checks all have a Print button." },
+  { q: "I made a mistake on the register. Can I fix it?", a: "Yes. The childminder can correct a sign-in or sign-out time from Past days on the Registers. A note of who changed it, when and why is added to the record." },
+  { q: "Can I print records?", a: "Yes. Past days on the Register, the menu, the planner, medicine and accident records, learning journeys and progress checks all have a Print button." },
   { q: "Who can see our support cases?", a: "Everyone who signs in to your setting, and the OMG support team." },
 ];
 

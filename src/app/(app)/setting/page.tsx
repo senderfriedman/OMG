@@ -2,7 +2,8 @@ import { PageTitle } from "@/components/PageTitle";
 import { SubmitButton } from "@/components/SubmitButton";
 import { requireOwner } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { removeLogo, resetColours, saveLogo, saveTextSender } from "./actions";
+import { removeLogo, resetColours, saveLogo, saveSettingDetails, saveTextSender } from "./actions";
+import { DetailsForm } from "./DetailsForm";
 import { senderName } from "@/lib/daily-text";
 import { usesSenderName } from "@/lib/sms";
 import { LogoForm } from "./LogoForm";
@@ -14,8 +15,13 @@ export default async function SettingPage() {
   const logo = await db.settingLogo.findUnique({ where: { settingId: user.settingId }, select: { updatedAt: true } });
   return (
     <div className="space-y-6">
-      <PageTitle icon="🎨">Logo and colours</PageTitle>
-      <section className="card">
+      <PageTitle icon="⚙️">Settings</PageTitle>
+      <section className="card" aria-labelledby="details-h">
+        <h2 id="details-h" className="mb-3 text-lg font-extrabold">🏡 Your setting</h2>
+        <DetailsForm action={saveSettingDetails} values={{ name: user.setting.name, address: user.setting.address, phone: user.setting.phone, ofstedNumber: user.setting.ofstedNumber ?? "" }} />
+      </section>
+      <section className="card" aria-labelledby="logo-h">
+        <h2 id="logo-h" className="mb-1 text-lg font-extrabold">🎨 Logo and colours</h2>
         <p className="mb-4 text-gray-700">Add your setting&apos;s logo. It appears at the top of every page, and OMG matches the colours of the buttons and links to it.</p>
         {logo && (
           <div className="mb-5 flex flex-wrap items-center gap-4">
@@ -37,19 +43,15 @@ export default async function SettingPage() {
           ) : (
             <p className="mt-1 text-sm text-gray-700">Texts come from a UK number chosen by OMG&apos;s text service, so they aren&apos;t linked to anyone&apos;s personal phone. The first line names your setting, and every text ends with your phone number, <strong>{user.setting.phone}</strong>, and asks parents not to reply (replies don&apos;t reach you).</p>
           )}
-          <form action={saveTextSender} className="mt-3 flex flex-wrap items-end gap-2">
-            {usesSenderName() ? <div>
+          {usesSenderName() && <form action={saveTextSender} className="mt-3 flex flex-wrap items-end gap-2">
+            <div>
               <label className="label" htmlFor="textSender">Texts come from</label>
               <p id="ts-hint" className="mb-1 text-sm text-gray-600">3 to 11 letters or numbers, no spaces. Leave blank to use your setting&apos;s name.</p>
               <input className="input w-56" id="textSender" name="textSender" maxLength={11} pattern="[A-Za-z0-9]{0,11}" defaultValue={user.setting.textSender} aria-describedby="ts-hint" />
-            </div> : <input type="hidden" name="textSender" value={user.setting.textSender} />}
-            <div>
-              <label className="label" htmlFor="phone">Phone number for parents</label>
-              <p id="ph-hint" className="mb-1 text-sm text-gray-600">Added to the end of every text.</p>
-              <input className="input w-56" id="phone" name="phone" type="tel" required minLength={10} maxLength={20} pattern="[0-9+() ]{10,20}" defaultValue={user.setting.phone} aria-describedby="ph-hint" />
             </div>
             <button className="btn-primary" type="submit">Save</button>
-          </form>
+          </form>}
+          <p className="mt-2 text-sm text-gray-600">Change the phone number under &quot;Your setting&quot; above.</p>
         </section>
       )}
     </div>

@@ -14,7 +14,7 @@ export default async function EditActivityPage({ params }: { params: Promise<{ i
   const day = a.day.toISOString().slice(0, 10);
   return (
     <div className="card max-w-3xl">
-      <Link className="text-violet-800 underline" href={`/planner?week=${weekStart(day)}`}>← Planner</Link>
+      <Link className="text-violet-800 underline" href={`/planner?view=week&week=${weekStart(day)}`}>← Planner</Link>
       <h1 className="mb-4 mt-3 text-2xl font-extrabold">Edit activity</h1>
       <ActivityForm action={updateActivity.bind(null, a.id)} values={{ day, time: a.time, title: a.title, details: a.details, areas: a.areas }} submitLabel="Save changes" />
     </div>

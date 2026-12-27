@@ -58,3 +58,32 @@ export function formatSize(bytes: number) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
+
+export const PRINT_COLOURS = [
+  { value: "ANY", label: "Colour or black and white" },
+  { value: "COLOUR", label: "Colour" },
+  { value: "BLACK_WHITE", label: "Black and white" },
+] as const;
+export type PrintColourValue = (typeof PRINT_COLOURS)[number]["value"];
+export const MAX_COPIES = 99;
+
+/** Reads the printing instructions fields of a form, or an error. */
+export function parsePrintInstructions(formData: FormData) {
+  const copies = Number(String(formData.get("copies") ?? "1").trim() || "1");
+  if (!Number.isInteger(copies) || copies < 1 || copies > MAX_COPIES) return { error: `Copies must be a whole number from 1 to ${MAX_COPIES}.` } as const;
+  const c = String(formData.get("printColour") ?? "ANY");
+  const printColour = (PRINT_COLOURS.some((x) => x.value === c) ? c : "ANY") as PrintColourValue;
+  const printNotes = String(formData.get("printNotes") ?? "").trim();
+  if (printNotes.length > 200) return { error: "Keep the printing notes under 200 characters." } as const;
+  return { data: { copies, printColour, doubleSided: formData.get("doubleSided") === "on", printNotes } } as const;
+}
+
+/** e.g. "2 copies · Colour · Double-sided · Staple top left" */
+export function printSummary(d: { copies: number; printColour: string; doubleSided: boolean; printNotes: string }) {
+  return [
+    `${d.copies} ${d.copies === 1 ? "copy" : "copies"}`,
+    d.printColour === "COLOUR" ? "Colour" : d.printColour === "BLACK_WHITE" ? "Black and white" : "",
+    d.doubleSided ? "Double-sided" : "Single-sided",
+    d.printNotes,
+  ].filter(Boolean).join(" · ");
+}

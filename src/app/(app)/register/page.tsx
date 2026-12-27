@@ -19,7 +19,7 @@ export default async function RegisterPage() {
   const today = localDay();
   const day = dayToDate(today);
 
-  const [children, attendance, dosesToTell, accidentsToTell, riskDone, logo] = await Promise.all([
+  const [children, attendance, dosesToTell, accidentsToTell, riskDone] = await Promise.all([
     db.child.findMany({
       where: { settingId: user.settingId, OR: [{ leftDate: null }, { leftDate: { gte: day } }], AND: [{ OR: [{ startDate: null }, { startDate: { lte: day } }] }] },
       include: { photo: { select: { updatedAt: true } }, contacts: { where: { canCollect: true }, orderBy: { sortOrder: "asc" } } },
@@ -29,7 +29,6 @@ export default async function RegisterPage() {
     db.medicineDose.count({ where: { settingId: user.settingId, parentInformedAt: null } }),
     db.accident.count({ where: { settingId: user.settingId, parentInformedAt: null } }),
     db.riskAssessment.count({ where: { settingId: user.settingId, day } }),
-    user.role === "OWNER" ? db.settingLogo.count({ where: { settingId: user.settingId } }) : 1,
   ]);
 
   const present = attendance.filter((a) => !a.signOutAt);
@@ -38,15 +37,11 @@ export default async function RegisterPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <PageTitle icon="📋">Register</PageTitle>
-        <p className="text-gray-700">{formatDay(today)}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-gray-700">{formatDay(today)}</p>
+          <Link className="btn-secondary min-h-9 px-4" href="/records">📅 Past days and printing</Link>
+        </div>
       </div>
-
-      {logo === 0 && (
-        <section className="card flex flex-wrap items-center justify-between gap-3 border-violet-200 bg-violet-50 text-sm">
-          <p><strong>🎨 Make OMG yours:</strong> add your setting&apos;s logo and we&apos;ll match the colours to it.</p>
-          <Link className="btn-primary min-h-9 px-4" href="/setting">Add your logo</Link>
-        </section>
-      )}
 
       {riskDone === 0 && (
         <section className="card flex flex-wrap items-center justify-between gap-3 border-sky-300 bg-sky-50 text-sm text-sky-950">

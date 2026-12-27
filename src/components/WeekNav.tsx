@@ -6,13 +6,14 @@ import { PrintButton } from "./PrintButton";
 export function WeekNav({ path, monday }: { path: string; monday: string }) {
   const friday = addDays(monday, 4);
   const thisWeek = weekStart(localDay());
+  const sep = path.includes("?") ? "&" : "?";
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
-      <Link className="btn-secondary" href={`${path}?week=${addDays(monday, -7)}`}>← Last week</Link>
+      <Link className="btn-secondary" href={`${path}${sep}week=${addDays(monday, -7)}`}>← Last week</Link>
       <span className="pill bg-amber-100 px-4 py-2 text-sm text-amber-900">
         {formatDate(dayToDate(monday))} – {formatDate(dayToDate(friday))}
       </span>
-      <Link className="btn-secondary" href={`${path}?week=${addDays(monday, 7)}`}>Next week →</Link>
+      <Link className="btn-secondary" href={`${path}${sep}week=${addDays(monday, 7)}`}>Next week →</Link>
       {monday !== thisWeek && <Link className="btn-secondary" href={path}>This week</Link>}
       <PrintButton />
     </div>

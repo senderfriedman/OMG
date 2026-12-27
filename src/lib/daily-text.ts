@@ -51,20 +51,21 @@ export function durationText(mins: number) {
 
 const shorten = (s: string, n: number) => (s.length > n ? s.slice(0, n - 3).trimEnd() + "..." : s);
 
+export type MedicineLine = { time: string; name: string; dose: string };
+
 // Short meal names for the text, in the order meals happen.
 const MEAL_ORDER: [string, string][] = [
-  ["BREAKFAST", "Breakfast"], ["MORNING_SNACK", "AM snack"], ["LUNCH", "Lunch"],
-  ["AFTERNOON_SNACK", "PM snack"], ["TEA", "Tea"], ["FRUIT_VEG", "Fruit/veg"],
+  ["BREAKFAST", "Breakfast"], ["DINNER", "Dinner"], ["FRUIT_VEG", "Fruit & veg"], ["SNACK", "Snack"],
 ];
 
 /**
- * The daily summary, laid out in sections (MEALS, BOTTLES, SLEEP, ACCIDENT, NOTES).
+ * The daily summary, laid out in sections (MEALS, BOTTLES, SLEEP, MEDICINE, ACCIDENT, NOTES).
  * Sections with nothing in them are left out, except meals and sleep.
  */
 export function buildDailyText(d: {
   childFirstName: string; settingName: string; meals: MealLine[]; sleeps: SleepLine[];
   accidents: AccidentLine[]; signedOutAt: string; settingPhone?: string; bottles?: BottleLine[]; notes?: string;
-  dayLabel?: string;
+  dayLabel?: string; medicines?: MedicineLine[];
 }) {
   const lines = [`${d.childFirstName}'s day at ${d.settingName}${d.dayLabel ? ` - ${d.dayLabel}` : ""}`];
   const section = (title: string, rows: string[]) => lines.push("", title, ...rows);
@@ -83,6 +84,10 @@ export function buildDailyText(d: {
   section("SLEEP", d.sleeps.length
     ? d.sleeps.map((s) => (s.end ? `${s.start}-${s.end}${s.minutes != null ? ` (${durationText(s.minutes)})` : ""}` : `Asleep from ${s.start}`))
     : ["No nap today"]);
+
+  if (d.medicines?.length) {
+    section("MEDICINE", d.medicines.map((m) => `${m.time} ${shorten(m.name, 40)} - ${shorten(m.dose, 40)}`));
+  }
 
   if (d.accidents.length) {
     section(d.accidents.length > 1 ? "ACCIDENTS" : "ACCIDENT", [

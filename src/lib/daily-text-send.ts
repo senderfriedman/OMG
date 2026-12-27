@@ -25,6 +25,11 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
     where: { childId, settingId, occurredAt: { gte: new Date(day.getTime() - 12 * 3600_000), lt: new Date(day.getTime() + 36 * 3600_000) } },
     orderBy: { occurredAt: "asc" },
   })).filter((a) => sameLocalDay(a.occurredAt, day));
+  const doses = await db.medicineDose.findMany({
+    where: { childId, settingId, givenAt: { gte: new Date(day.getTime() - 12 * 3600_000), lt: new Date(day.getTime() + 36 * 3600_000) } },
+    include: { permission: { select: { medicineName: true } } },
+    orderBy: { givenAt: "asc" },
+  });
   const last = child.attendance[0];
   const body = buildDailyText({
     childFirstName: child.firstName,
@@ -35,6 +40,7 @@ export async function dailyTextFor(settingId: string, childId: string, day: Date
     notes: child.diaryNotes[0]?.text ?? "",
     meals: child.diaryMeals.map((m) => ({ meal: m.meal, food: m.food, amount: AMOUNT_LABEL[m.amount].toLowerCase() })),
     sleeps: child.diarySleeps.map((s) => ({ start: formatTime(s.startAt), end: s.endAt ? formatTime(s.endAt) : null, minutes: s.endAt ? minutesBetween(s.startAt, s.endAt) : null })),
+    medicines: doses.filter((m) => sameLocalDay(m.givenAt, day)).map((m) => ({ time: formatTime(m.givenAt), name: m.permission.medicineName, dose: m.dose })),
     accidents: accidents.map((a) => ({ time: formatTime(a.occurredAt), injury: a.injury, firstAid: a.firstAid })),
     signedOutAt: last?.signOutAt ? `${formatTime(last.signOutAt)}${last.collectedBy ? ` by ${last.collectedBy.replace(/\s*\(.*\)$/, "")}` : ""}` : "(time added at sign-out)",
   });

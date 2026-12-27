@@ -10,7 +10,7 @@ export default async function NewActivityPage({ searchParams }: { searchParams: 
   const day = isValidDay(d) ? d : localDay();
   return (
     <div className="card max-w-3xl">
-      <Link className="text-violet-800 underline" href={`/planner?week=${weekStart(day)}`}>← Planner</Link>
+      <Link className="text-violet-800 underline" href={`/planner?view=week&week=${weekStart(day)}`}>← Planner</Link>
       <h1 className="mb-4 mt-3 text-2xl font-extrabold">Plan an activity</h1>
       <ActivityForm action={createActivity} values={{ day }} submitLabel="Add activity" />
     </div>

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { isSupportTeam } from "@/lib/support";
-import { MAX_DOCUMENT_BYTES, cleanFileName, detectFileKind, parseCategory } from "@/lib/documents";
+import { MAX_DOCUMENT_BYTES, cleanFileName, detectFileKind, parseCategory, parsePrintInstructions } from "@/lib/documents";
 
 export type FormState = { error?: string; uploaded?: number };
 
@@ -18,10 +18,12 @@ export async function uploadDocument(_: FormState, formData: FormData): Promise<
   if (!kind) return { error: "Please upload a PDF, a photo (JPG or PNG), or a Word or Excel file." };
   const title = String(formData.get("title") ?? "").trim() || fileName.replace(/\.[^.]+$/, "");
   if (title.length > 150) return { error: "Keep the title under 150 characters." };
-  const forAll = formData.get("forAll") === "on" && isSupportTeam(user.email);
+  const print = parsePrintInstructions(formData);
+  if ("error" in print) return { error: print.error };
   await db.document.create({
     data: {
-      settingId: forAll ? null : user.settingId,
+      ...print.data,
+      settingId: user.settingId,
       title,
       category: parseCategory(formData.get("category")),
       fileName,
@@ -46,4 +48,15 @@ export async function deleteDocument(id: string) {
   if (!allowed) return;
   await db.document.delete({ where: { id } });
   revalidatePath("/documents");
+}
+
+// Printing instructions for a document in this setting; anyone in the setting can change them.
+export async function savePrintInstructions(id: string, _: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const print = parsePrintInstructions(formData);
+  if ("error" in print) return { error: print.error };
+  const { count } = await db.document.updateMany({ where: { id, settingId: user.settingId }, data: print.data });
+  if (!count) return { error: "Document not found." };
+  revalidatePath("/documents");
+  return { uploaded: Date.now() };
 }

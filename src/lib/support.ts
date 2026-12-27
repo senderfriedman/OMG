@@ -17,7 +17,7 @@ export function isSupportTeam(email: string): boolean {
 
 export async function requireSupportTeam(): Promise<CurrentUser> {
   const user = await requireUser();
-  if (!isSupportTeam(user.email)) redirect("/register");
+  if (!isSupportTeam(user.email)) redirect("/");
   return user;
 }
 

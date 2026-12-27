@@ -6,8 +6,8 @@ statutory framework for childminders requires for daily running.
 
 ## What's in version 1
 
-- **Accounts** — one account per setting. The childminder is the owner and can
-  add assistants. Each setting only ever sees its own data.
+- **Accounts** — one account per setting; the childminder is the owner.
+  Each setting only ever sees its own data.
 - **Children's records** — name, date of birth, home address, who the child
   normally lives with, key person, allergies, dietary and medical needs;
   parents/carers (address, parental responsibility, legal contact), emergency
@@ -15,9 +15,12 @@ statutory framework for childminders requires for daily running.
 - **Register** — sign children in and out with times; who dropped off and who
   collected. Releasing a child to someone not on their collection list needs a
   confirmation and is flagged in the record.
-- **Daily records** — the EYFS daily record (children present, hours of
-  attendance, key person) for any date, printable. The owner can correct an
-  entry; the reason is kept with the record.
+- **Past days** (from the Register) — the EYFS daily record (children
+  present, hours of attendance, key person) for any date, printable. The owner
+  can correct an entry; the reason is kept with the record.
+- **Dashboard** (home page) — who's here, today's plan and weekly theme,
+  today's menu with allergies for children in, and what still needs doing
+  (risk check, parents to tell). At the weekend it shows Monday's plan and menu.
 
 - **Medicines** — the parent's written permission for each medicine (who gave
   it, when and how), then a record each time a dose is given and when the
@@ -30,10 +33,12 @@ statutory framework for childminders requires for daily running.
   areas, with next steps and a filterable learning journey; the progress
   check at age two (prime areas summary, date shared with parents) with a
   reminder when a child aged two to three has none.
-- **Menu** — weekly Monday–Friday food plan (breakfast, snacks, lunch, tea),
-  shown alongside every current child's allergies and dietary needs.
-- **Planner** — weekly Monday–Friday activity plan, each activity optionally
-  tagged with EYFS areas, with a summary of areas covered that week.
+- **Menu** — a Monday–Friday weekly menu (breakfast, dinner, fruit & veg,
+  snack) that repeats every week, with one-off changes for any date; shown
+  alongside every current child's allergies and dietary needs.
+- **Planner** — a month calendar and a week view: a theme or focus for each
+  week, and activities on any day, each optionally tagged with EYFS areas,
+  with a summary of areas covered that week.
 - **Reminders** — the register shows any medicine doses or accidents where the
   parent has not yet been told.
 - **Help and support** — quick help, and support cases: anyone in a setting
@@ -50,11 +55,13 @@ statutory framework for childminders requires for daily running.
   say what was done about it. Past checks can be viewed and printed, and the
   register reminds you until today's check is done.
 - **Print documents** — upload PDFs, photos, Word or Excel files (up to 10 MB)
-  to open and print or download. The OMG team can also share documents with
-  every client ("From OMG"). Files are stored in the database (Render's disk is
+  to open and print or download, with printing instructions (copies, colour,
+  double-sided, notes). Files are stored in the database (Render's disk is
   wiped on each deploy) and are checked by their content, not their name.
 - **Child photos** — an optional photo on each child's profile, shown on the
   register and elsewhere. The uploader confirms a parent has agreed.
+- **Settings** (owner) — the setting's name, address, phone and Ofsted number,
+  and its logo (also offered at sign-up).
 - **Logo and colours** — the owner uploads the setting's logo; it appears in
   the header and the app's colours are taken from it (buttons are darkened
   automatically so white text stays readable).

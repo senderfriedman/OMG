@@ -1,4 +1,5 @@
 "use server";
+import { MAX_IMAGE_BYTES, detectImage, isHexColor } from "@/lib/images";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -27,7 +28,7 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   if (!user.setting.active) return { error: "Your setting's access to OMG has been switched off. Please contact OMG." };
   await db.loginAttempt.deleteMany({ where: { email } });
   await createSession(user.id);
-  redirect("/register");
+  redirect("/");
 }
 
 const signupSchema = z.object({
@@ -55,6 +56,18 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const d = parsed.data;
   if (await db.user.findUnique({ where: { email: d.email } })) return { error: "An account with this email already exists. Try signing in." };
+  // Optional logo: checked before the account is made, so a bad file doesn't leave a half-finished sign-up.
+  const file = formData.get("logo");
+  let logo: { data: Uint8Array<ArrayBuffer>; mimeType: string } | null = null;
+  if (file instanceof File && file.size > 0) {
+    if (file.size > MAX_IMAGE_BYTES) return { error: "The logo is over 5 MB. Please choose a smaller one, or add it later in Settings." };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const mimeType = detectImage(bytes);
+    if (!mimeType) return { error: "The logo must be a PNG, JPG or WebP picture." };
+    logo = { data: bytes, mimeType };
+  }
+  const colour = String(formData.get("colour") ?? "").toLowerCase();
+  const brandColor = logo && isHexColor(colour) ? colour : null;
   const user = await db.$transaction(async (tx) => {
     if (invite) {
       // Claim the invitation first, so the same link cannot be used twice at once.
@@ -67,13 +80,13 @@ export async function signup(_: FormState, formData: FormData): Promise<FormStat
         email: d.email,
         passwordHash: await hashPassword(d.password),
         role: "OWNER",
-        setting: { create: { name: d.settingName, address: d.address, phone: d.phone, ofstedNumber: d.ofstedNumber || null } },
+        setting: { create: { name: d.settingName, address: d.address, phone: d.phone, ofstedNumber: d.ofstedNumber || null, brandColor, ...(logo && { logo: { create: logo } }) } },
       },
     });
   });
   if (!user) return { error: "This invitation has already been used. Please ask OMG for a new one." };
   await createSession(user.id);
-  redirect("/register");
+  redirect("/");
 }
 
 export async function logout() {

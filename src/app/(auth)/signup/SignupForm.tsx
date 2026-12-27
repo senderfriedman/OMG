@@ -3,6 +3,8 @@ import { useActionForm } from "@/components/useActionForm";
 import { signup } from "../actions";
 import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
+import { ImagePicker } from "@/components/ImagePicker";
+import { useState } from "react";
 
 const fields: [string, string, string, boolean, string?][] = [
   ["settingName", "Setting name", "text", true],
@@ -16,6 +18,7 @@ const fields: [string, string, string, boolean, string?][] = [
 // (first OMG team account only) the sign-up code is needed.
 export function SignupForm({ invite, inviteEmail }: { invite?: string; inviteEmail?: string }) {
   const { state, formAction: action, onSubmit, pending } = useActionForm(signup, {});
+  const [colour, setColour] = useState("");
   return (
     <form action={action} onSubmit={onSubmit} className="space-y-4">
       <FormError message={state.error} />
@@ -33,6 +36,10 @@ export function SignupForm({ invite, inviteEmail }: { invite?: string; inviteEma
           <input className="input" id={name} name={name} type={type} required={required} autoComplete={ac} />
         </div>
       ))}
+      <div className="rounded-2xl border-2 border-dashed border-[#e9dfd0] p-3">
+        <ImagePicker id="logo" name="logo" label="Your setting's logo (optional)" hint="We'll show it at the top of every page and match the app's colours to it. You can add or change it later in Settings." maxSide={600} keepTransparency onColour={(hex) => setColour(hex ?? "")} />
+        <input type="hidden" name="colour" value={colour} />
+      </div>
       <div>
         <label className="label" htmlFor="email">Your email</label>
         {inviteEmail ? (

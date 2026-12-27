@@ -26,6 +26,7 @@ model Setting {
   brandColor         String? // #rrggbb taken from the logo; the app's colours are built from it
   textAddon          Boolean  @default(false) // paid add-on: daily summary texts to parents, switched on by OMG
   textSender         String   @default("") // name the texts come from (3-11 letters/digits); blank = setting name
+  smartsuiteId       String?  @unique // this client's record in SmartSuite's Clients & Settings, linked by the OMG team
   createdAt          DateTime @default(now())
 
   users              User[]
@@ -111,6 +112,15 @@ model Child {
   allergies           String    @default("")
   healthNotes         String    @default("")
   collectionPassword  String    @default("") // used when someone not named by the parent collects
+  knownAs             String    @default("") // preferred name
+  gpName              String    @default("")
+  gpPhone             String    @default("")
+  gpAddress           String    @default("")
+  aboutChild          String    @default("") // interests, settling in, home language (from onboarding)
+  collectionNote      String    @default("") // who the parents said may collect, for the childminder to confirm
+  // Set when the child came from SmartSuite's Children Records: OMG keeps the copied details up to date.
+  smartsuiteId        String?   @unique
+  smartsuiteSyncedAt  DateTime?
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -148,7 +158,9 @@ model Contact {
   canCollect             Boolean @default(false)
   dailyText              Boolean @default(false) // gets the daily summary text (parent has agreed)
   sortOrder              Int     @default(0)
+  smartsuiteKey          String? // mother / father / ec1 / ec2 when kept up to date from SmartSuite
 
+  @@unique([childId, smartsuiteKey])
   @@index([childId])
 }
 
@@ -675,4 +687,23 @@ enum PrintColour {
   ANY
   COLOUR
   BLACK_WHITE
+}
+
+// Term start dates. A child from SmartSuite appears in the app 3 days before their first term.
+model Term {
+  id        String   @id @default(cuid())
+  name      String   @unique // matches SmartSuite's Funding Period, e.g. "Spring 2027"
+  startDate DateTime @db.Date
+}
+
+// What each SmartSuite sync did. Record IDs and short messages only, never children's details.
+model SyncLog {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now())
+  recordId  String   @default("") // SmartSuite record ID
+  settingId String?
+  result    String // CREATED, UPDATED, WAITING, SKIPPED, ERROR, RUN
+  message   String   @default("")
+
+  @@index([at])
 }

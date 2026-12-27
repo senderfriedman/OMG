@@ -30,6 +30,12 @@ services:
         sync: false # optional: one approved sender name for every text
       - key: SMSWORKS_API_KEY
         sync: false # optional alternative to ClickSend: API key from The SMS Works
+      - key: SMARTSUITE_API_KEY
+        sync: false # SmartSuite: API key (profile picture > API Key)
+      - key: SMARTSUITE_WORKSPACE_ID
+        sync: false # SmartSuite: workspace ID (the first part of the web address after app.smartsuite.com/)
+      - key: SMARTSUITE_WEBHOOK_SECRET
+        sync: false # optional: a long random password, so a SmartSuite automation can ask for an immediate check
 
 databases:
   - name: omg-db

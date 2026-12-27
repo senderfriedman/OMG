@@ -27,7 +27,15 @@ const childSchema = z.object({
   allergies: z.string().trim().default(""),
   healthNotes: z.string().trim().default(""),
   collectionPassword: z.string().trim().default(""),
+  knownAs: z.string().trim().default(""),
+  gpName: z.string().trim().default(""),
+  gpPhone: z.string().trim().default(""),
+  gpAddress: z.string().trim().default(""),
+  aboutChild: z.string().trim().default(""),
 });
+
+// For a child kept up to date from SmartSuite, the childminder edits only these.
+const ownFieldsSchema = childSchema.pick({ keyPersonId: true, startDate: true, leftDate: true, dietaryRequirements: true, collectionPassword: true });
 
 async function parseChild(settingId: string, formData: FormData) {
   const parsed = childSchema.safeParse(Object.fromEntries(formData));
@@ -53,6 +61,32 @@ async function parseChild(settingId: string, formData: FormData) {
       allergies: d.allergies,
       healthNotes: d.healthNotes,
       collectionPassword: d.collectionPassword,
+      knownAs: d.knownAs,
+      gpName: d.gpName,
+      gpPhone: d.gpPhone,
+      gpAddress: d.gpAddress,
+      aboutChild: d.aboutChild,
+    },
+  } as const;
+}
+
+async function parseOwnFields(settingId: string, formData: FormData) {
+  const parsed = ownFieldsSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0].message } as const;
+  const d = parsed.data;
+  let keyPersonId: string | null = null;
+  if (d.keyPersonId) {
+    const kp = await db.user.findFirst({ where: { id: d.keyPersonId, settingId } });
+    if (!kp) return { error: "Choose a key person from your setting." } as const;
+    keyPersonId = kp.id;
+  }
+  return {
+    data: {
+      keyPersonId,
+      startDate: d.startDate ? dayToDate(d.startDate) : null,
+      leftDate: d.leftDate ? dayToDate(d.leftDate) : null,
+      dietaryRequirements: d.dietaryRequirements,
+      collectionPassword: d.collectionPassword,
     },
   } as const;
 }
@@ -70,7 +104,7 @@ export async function updateChild(childId: string, _: FormState, formData: FormD
   const user = await requireUser();
   const existing = await db.child.findFirst({ where: { id: childId, settingId: user.settingId } });
   if (!existing) return { error: "Child not found." };
-  const result = await parseChild(user.settingId, formData);
+  const result = existing.smartsuiteId ? await parseOwnFields(user.settingId, formData) : await parseChild(user.settingId, formData);
   if ("error" in result) return { error: result.error };
   await db.child.update({ where: { id: childId }, data: result.data });
   revalidatePath("/children");
@@ -114,7 +148,7 @@ export async function addContact(childId: string, _: FormState, formData: FormDa
 export async function deleteContact(contactId: string) {
   const user = await requireUser();
   const contact = await db.contact.findFirst({ where: { id: contactId, child: { settingId: user.settingId } } });
-  if (!contact) return;
+  if (!contact || contact.smartsuiteKey) return; // contacts from OMG's records come back at the next check
   await db.contact.delete({ where: { id: contactId } });
   revalidatePath(`/children/${contact.childId}`);
 }
@@ -125,5 +159,14 @@ export async function setContactDailyText(contactId: string, on: boolean) {
   const contact = await db.contact.findFirst({ where: { id: contactId, child: { settingId: user.settingId } }, select: { id: true, childId: true } });
   if (!contact) return;
   await db.contact.update({ where: { id: contact.id }, data: { dailyText: on } });
+  revalidatePath(`/children/${contact.childId}`);
+}
+
+/** The childminder confirms who may collect (contacts from SmartSuite arrive without this). */
+export async function setContactCanCollect(contactId: string, on: boolean) {
+  const user = await requireUser();
+  const contact = await db.contact.findFirst({ where: { id: contactId, child: { settingId: user.settingId } }, select: { id: true, childId: true } });
+  if (!contact) return;
+  await db.contact.update({ where: { id: contact.id }, data: { canCollect: on } });
   revalidatePath(`/children/${contact.childId}`);
 }

@@ -74,6 +74,16 @@ statutory framework for childminders requires for daily running.
   sees texts and credits per month for billing. Texts go through ClickSend
   (set `CLICKSEND_USERNAME` and `CLICKSEND_API_KEY`) or The SMS Works (`SMSWORKS_API_KEY`), using plain characters to keep each text cheap. The OMG team page can send a
   test text and lists the latest texts with any error from the text service.
+- **Children from SmartSuite** — when OMG approves a family's onboarding in
+  SmartSuite, the child is added to their childminder's Child profiles 3 days
+  before their first term (from the Funding Record, or the first term after
+  approval), with parents, emergency contacts, allergies, medical needs, GP and
+  notes about the child. After that, SmartSuite keeps those details up to date;
+  the childminder owns start date, key person, dietary needs, collection
+  password and who may collect. The app checks every 30 minutes. The OMG team
+  links each client on OMG team > SmartSuite, sets term dates, can add a child
+  early and sees a sync log. Set `SMARTSUITE_API_KEY` and
+  `SMARTSUITE_WORKSPACE_ID`. Nothing is ever deleted.
 - **Inspection readiness** — a guide score shown bottom left on every page,
   with a page listing what to work on by Ofsted inspection area. It combines
   records in the app (child records, collection, register, telling parents

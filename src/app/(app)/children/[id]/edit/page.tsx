@@ -19,6 +19,7 @@ export default async function EditChildPage({ params }: { params: Promise<{ id: 
         action={updateChild.bind(null, child.id)}
         staff={staff.map(({ id, name }) => ({ id, name }))}
         submitLabel="Save changes"
+        fromSmartSuite={!!child.smartsuiteId}
         values={{ ...child, keyPersonId: child.keyPersonId ?? "", dateOfBirth: iso(child.dateOfBirth), startDate: iso(child.startDate), leftDate: iso(child.leftDate) }}
       />
     </div>

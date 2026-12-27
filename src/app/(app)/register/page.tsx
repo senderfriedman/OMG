@@ -72,7 +72,7 @@ export default async function RegisterPage() {
               return (
                 <ChildRow
                   key={`${c.id}-${open?.id ?? "out"}`}
-                  child={{ id: c.id, name: `${c.firstName} ${c.lastName}`, age: ageLabel(c.dateOfBirth), allergies: c.allergies, photo: c.photo }}
+                  child={{ id: c.id, name: `${c.firstName} ${c.lastName}${c.knownAs && c.knownAs !== c.firstName ? ` (${c.knownAs})` : ""}`, age: ageLabel(c.dateOfBirth), allergies: c.allergies, photo: c.photo }}
                   open={open ? { id: open.id, signInAt: formatTime(open.signInAt), droppedOffBy: open.droppedOffBy } : null}
                   sessionsToday={mine.filter((a) => a.signOutAt).map((a) => ({ in: formatTime(a.signInAt), out: formatTime(a.signOutAt), collectedBy: a.collectedBy, notAuthorised: a.collectorNotAuthorised }))}
                   collectors={c.contacts.map((p) => ({ id: p.id, label: `${p.name} (${p.relationship})` }))}

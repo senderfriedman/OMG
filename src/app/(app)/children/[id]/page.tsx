@@ -2,8 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { formatDate } from "@/lib/time";
-import { addContact, deleteContact, setContactDailyText } from "../actions";
+import { formatDate, formatDateTime } from "@/lib/time";
+import { addContact, deleteContact, setContactCanCollect, setContactDailyText } from "../actions";
 import { ukMobile } from "@/lib/daily-text";
 import { ContactForm } from "./ContactForm";
 import { Avatar } from "@/components/Avatar";
@@ -44,6 +44,19 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
         <Link className="btn-secondary" href={`/children/${child.id}/edit`}>Edit details</Link>
       </div>
       {added && <p role="status" className="rounded-md border border-violet-200 bg-violet-50 px-3 py-2 text-sm text-violet-900">Child added. Now add their parents or carers and emergency contacts.</p>}
+      {child.smartsuiteId && (
+        <p className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+          🔗 From OMG&apos;s onboarding records. The child&apos;s details and parents&apos; contacts stay up to date automatically; to change them, contact OMG.
+          {child.smartsuiteSyncedAt && <> Last updated {formatDateTime(child.smartsuiteSyncedAt)}.</>}
+        </p>
+      )}
+      {child.collectionNote && !child.contacts.some((c) => c.canCollect) && (
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <p className="font-bold">Please confirm who may collect {child.knownAs || child.firstName}.</p>
+          <p className="mt-1">The parents wrote: <span className="whitespace-pre-line italic">“{child.collectionNote}”</span></p>
+          <p className="mt-1">Use <strong>Allow to collect</strong> on each person below, or add anyone else as a contact.</p>
+        </div>
+      )}
       {missing.length > 0 && (
         <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
           Still needed for this child&apos;s record: {missing.join(", ")}.
@@ -53,6 +66,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
       <section className="card">
         <h2 className="mb-2 text-lg font-extrabold">Details</h2>
         <dl className="divide-y divide-gray-100">
+          {child.knownAs && <Row label="Known as" value={child.knownAs} />}
           <Row label="Date of birth" value={formatDate(child.dateOfBirth)} />
           <Row label="Home address" value={child.homeAddress} />
           <Row label="Normally lives with" value={child.livesWith} />
@@ -62,6 +76,9 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
           <Row label="Allergies" value={child.allergies && <span className="font-extrabold text-red-700">{child.allergies}</span>} />
           <Row label="Dietary requirements" value={child.dietaryRequirements} />
           <Row label="Medical needs" value={child.healthNotes} />
+          {(child.gpName || child.gpPhone || child.gpAddress) && <Row label="GP" value={[child.gpName, child.gpPhone, child.gpAddress].filter(Boolean).join("\n")} />}
+          {child.aboutChild && <Row label="About the child" value={child.aboutChild} />}
+          {child.collectionNote && <Row label="Parents said may collect" value={child.collectionNote} />}
           <Row label="Collection password" value={child.collectionPassword ? "Set" : ""} />
         </dl>
       </section>
@@ -109,7 +126,11 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
                     {!c.hasLegalContact && <Tag warn>No legal contact</Tag>}
                     {c.isEmergencyContact && <Tag>Emergency contact</Tag>}
                     {c.canCollect && <Tag>Can collect</Tag>}
+                    {c.smartsuiteKey && <Tag>From OMG</Tag>}
                   </p>
+                  <form action={setContactCanCollect.bind(null, c.id, !c.canCollect)} className="mt-2">
+                    <SubmitButton className="btn-secondary min-h-9 px-3">{c.canCollect ? "Not allowed to collect" : "Allow to collect"}<span className="sr-only">: {c.name}</span></SubmitButton>
+                  </form>
                   {user.setting.textAddon && (
                     <form action={setContactDailyText.bind(null, c.id, !c.dailyText)} className="mt-2 flex flex-wrap items-center gap-2">
                       <span className={`pill ${c.dailyText ? "bg-lime-100 text-lime-900" : "bg-gray-100 text-gray-700"}`}>Daily text: {c.dailyText ? "On" : "Off"}</span>
@@ -121,9 +142,11 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
                     </form>
                   )}
                 </div>
-                <form action={deleteContact.bind(null, c.id)}>
-                  <button className="btn-danger" type="submit" aria-label={`Remove ${c.name}`}>Remove</button>
-                </form>
+                {!c.smartsuiteKey && (
+                  <form action={deleteContact.bind(null, c.id)}>
+                    <button className="btn-danger" type="submit" aria-label={`Remove ${c.name}`}>Remove</button>
+                  </form>
+                )}
               </li>
             ))}
           </ul>

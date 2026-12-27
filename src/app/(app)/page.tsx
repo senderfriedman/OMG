@@ -14,12 +14,15 @@ function greeting() {
   return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
 }
 
-function Stat({ label, value, note, tone = "text-gray-900" }: { label: string; value: string | number; note?: string; tone?: string }) {
+function Stat({ icon, label, value, note, bg }: { icon: string; label: string; value: string | number; note?: string; bg: string }) {
   return (
-    <div className="min-w-0 px-5 py-4">
-      <dt className="text-sm text-gray-500">{label}</dt>
-      <dd className={`mt-1 text-3xl font-bold tracking-tight ${tone}`}>{value}</dd>
-      {note && <dd className="mt-0.5 truncate text-xs text-gray-500">{note}</dd>}
+    <div className={`flex min-w-0 flex-col items-start gap-2 rounded-3xl p-4 sm:flex-row sm:items-center sm:gap-3 ${bg}`}>
+      <span aria-hidden="true" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-xl sm:h-12 sm:w-12 sm:text-2xl">{icon}</span>
+      <div className="min-w-0">
+        <dt className="text-sm font-semibold text-gray-700">{label}</dt>
+        <dd className="font-display text-2xl font-extrabold leading-tight text-gray-900">{value}</dd>
+        {note && <dd className="truncate text-xs text-gray-600">{note}</dd>}
+      </div>
     </div>
   );
 }
@@ -60,10 +63,10 @@ export default async function DashboardPage() {
   const hasMenu = MEALS.some((m) => menu[m.key]);
 
   const tasks = [
-    ...(riskDone === 0 ? [{ text: "Today's risk check isn't done yet", href: "/risk", action: "Do it now" }] : []),
-    ...(dosesToTell > 0 ? [{ text: `Tell parents about ${dosesToTell} medicine ${dosesToTell === 1 ? "dose" : "doses"}`, href: "/medicines", action: "View" }] : []),
-    ...(accidentsToTell > 0 ? [{ text: `Tell parents about ${accidentsToTell} ${accidentsToTell === 1 ? "accident" : "accidents"}`, href: "/accidents", action: "View" }] : []),
-    ...(logo === 0 ? [{ text: "Add your setting's logo to match the app's colours", href: "/setting#logo-h", action: "Add logo" }] : []),
+    ...(riskDone === 0 ? [{ icon: "🦺", text: "Today's risk check isn't done yet", href: "/risk", action: "Do it now" }] : []),
+    ...(dosesToTell > 0 ? [{ icon: "💊", text: `Tell parents about ${dosesToTell} medicine ${dosesToTell === 1 ? "dose" : "doses"}`, href: "/medicines", action: "View" }] : []),
+    ...(accidentsToTell > 0 ? [{ icon: "🩹", text: `Tell parents about ${accidentsToTell} ${accidentsToTell === 1 ? "accident" : "accidents"}`, href: "/accidents", action: "View" }] : []),
+    ...(logo === 0 ? [{ icon: "🎨", text: "Add your setting's logo to match the app's colours", href: "/setting#logo-h", action: "Add logo" }] : []),
   ];
 
   return (
@@ -71,42 +74,42 @@ export default async function DashboardPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm text-gray-500">{formatDay(today)}</p>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{greeting()}, {user.name.split(" ")[0]}</h1>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">{greeting()}, {user.name.split(" ")[0]}! <span aria-hidden="true">👋</span></h1>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link className="btn-primary" href="/register">Open the register</Link>
-          <Link className="btn-secondary" href="/accidents/new">Record an accident</Link>
+          <Link className="btn-primary" href="/register"><span aria-hidden="true">📋</span> Open the register</Link>
+          <Link className="btn-secondary" href="/accidents/new"><span aria-hidden="true">🩹</span> Record an accident</Link>
         </div>
       </div>
 
       {/* What needs doing comes first. */}
       {tasks.length > 0 ? (
-        <section aria-labelledby="todo-h" className="card p-0 sm:p-0">
-          <h2 id="todo-h" className="border-b border-gray-100 px-5 py-3 text-sm font-semibold text-gray-900">Needs your attention <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{tasks.length}</span></h2>
+        <section aria-labelledby="todo-h" className="card border-amber-200 p-0 sm:p-0">
+          <h2 id="todo-h" className="border-b border-amber-100 px-5 py-3 text-base">✅ Needs your attention <span className="ml-1 rounded-full bg-amber-100 px-2 py-0.5 font-sans text-xs font-semibold text-amber-900">{tasks.length}</span></h2>
           <ul className="divide-y divide-gray-100">
             {tasks.map((t) => (
               <li key={t.text} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-                <span className="flex items-center gap-3 text-sm text-gray-800"><span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />{t.text}</span>
+                <span className="flex items-center gap-3 text-sm text-gray-800"><span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50">{t.icon}</span>{t.text}</span>
                 <Link className={linkCls} href={t.href}>{t.action} <span aria-hidden="true">→</span><span className="sr-only">: {t.text}</span></Link>
               </li>
             ))}
           </ul>
         </section>
       ) : (
-        <p role="status" className="flex items-center gap-2 text-sm text-gray-600"><span aria-hidden="true" className="h-2 w-2 rounded-full bg-lime-500" />All caught up: risk check done and parents told.</p>
+        <p role="status" className="flex items-center gap-2 rounded-full bg-lime-50 px-4 py-2 text-sm font-semibold text-lime-900"><span aria-hidden="true">🌈</span>All caught up: risk check done and parents told.</p>
       )}
 
-      <dl className="card grid grid-cols-2 divide-gray-100 p-0 sm:p-0 md:grid-cols-4 md:divide-x [&>div:nth-child(-n+2)]:border-b [&>div:nth-child(-n+2)]:border-gray-100 md:[&>div:nth-child(-n+2)]:border-b-0">
-        <Stat label="Here now" value={here.length} note={here.length ? `Last in ${formatTime(attendance.filter((a) => !a.signOutAt).at(-1)!.signInAt)}` : "No one signed in"} tone="text-violet-700" />
-        <Stat label="Not in yet" value={notIn.length} note={`${children.length} on roll`} />
-        <Stat label="Gone home" value={gone.length} note={`${attendedIds.size} attended today`} />
-        <Stat label="Risk check" value={riskDone ? "Done" : "To do"} note={riskDone ? "Checked today" : "Takes a minute"} tone={riskDone ? "text-lime-700" : "text-amber-600"} />
+      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon="🧒" bg="bg-violet-100" label="Here now" value={here.length} note={here.length ? `Last in ${formatTime(attendance.filter((a) => !a.signOutAt).at(-1)!.signInAt)}` : "No one signed in"} />
+        <Stat icon="🚪" bg="bg-sky-100" label="Not in yet" value={notIn.length} note={`${children.length} on roll`} />
+        <Stat icon="🏡" bg="bg-rose-100" label="Gone home" value={gone.length} note={`${attendedIds.size} attended today`} />
+        <Stat icon="🦺" bg={riskDone ? "bg-lime-100" : "bg-amber-100"} label="Risk check" value={riskDone ? "Done ✓" : "To do"} note={riskDone ? "Checked today" : "Takes a minute"} />
       </dl>
 
       <div className="grid gap-6 lg:grid-cols-5">
         <section className="card min-w-0 lg:col-span-3" aria-labelledby="here-h">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 id="here-h" className="font-semibold">Who&apos;s here</h2>
+            <h2 id="here-h" className="text-lg">🧸 Who&apos;s here</h2>
             <Link className={linkCls} href="/register">Register →</Link>
           </div>
           {children.length === 0 ? (
@@ -114,11 +117,11 @@ export default async function DashboardPage() {
           ) : (
             <>
               {here.length === 0 ? (
-                <p className="rounded-xl bg-gray-50 px-4 py-6 text-center text-sm text-gray-500">No children signed in right now.</p>
+                <p className="rounded-2xl bg-amber-50/70 px-4 py-6 text-center text-sm text-gray-600"><span aria-hidden="true" className="mb-1 block text-2xl">🧩</span>No children signed in right now.</p>
               ) : (
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {here.map((c) => (
-                    <li key={c.id} className="flex items-center gap-3 rounded-xl border border-gray-100 px-3 py-2">
+                    <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-amber-50/70 px-3 py-2">
                       <Avatar size="sm" id={c.id} name={`${c.firstName} ${c.lastName}`} photo={c.photo} />
                       <span className="min-w-0 flex-1 truncate text-sm font-semibold">{c.firstName} {c.lastName}</span>
                       <span className="text-xs text-gray-500">in {formatTime(openBy.get(c.id)!.signInAt)}</span>
@@ -141,10 +144,10 @@ export default async function DashboardPage() {
         <div className="min-w-0 space-y-6 lg:col-span-2">
           <section className="card" aria-labelledby="plan-h">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 id="plan-h" className="font-semibold">{planLabel}&apos;s plan</h2>
+              <h2 id="plan-h" className="text-lg">🎨 {planLabel}&apos;s plan</h2>
               <Link className={linkCls} href={`/planner?view=week&week=${weekStart(planDay)}`}>Planner →</Link>
             </div>
-            {theme && <p className="mb-3 text-sm text-gray-600">Theme: <span className="font-semibold text-violet-700">{theme.theme}</span></p>}
+            {theme && <p className="mb-3 inline-block rounded-full bg-violet-50 px-3 py-1 text-sm text-gray-700">🌟 Theme: <span className="font-semibold text-violet-800">{theme.theme}</span></p>}
             {activities.length === 0 ? (
               <p className="text-sm text-gray-500">Nothing planned yet. <Link className={linkCls} href={`/planner/new?day=${planDay}`}>Plan an activity</Link></p>
             ) : (
@@ -163,7 +166,7 @@ export default async function DashboardPage() {
 
           <section className="card" aria-labelledby="menu-h">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 id="menu-h" className="font-semibold">{planLabel}&apos;s menu</h2>
+              <h2 id="menu-h" className="text-lg">🍎 {planLabel}&apos;s menu</h2>
               <Link className={linkCls} href={`/menu/${planDay}`}>Change →</Link>
             </div>
             {!hasMenu ? (
@@ -172,7 +175,7 @@ export default async function DashboardPage() {
               <dl className="divide-y divide-gray-100 text-sm">
                 {MEALS.map((m) => (
                   <div key={m.key} className="flex gap-3 py-2 first:pt-0 last:pb-0">
-                    <dt className="w-24 shrink-0 text-gray-500">{m.label}</dt>
+                    <dt className="w-28 shrink-0 text-gray-500"><span aria-hidden="true">{m.icon}</span> {m.label}</dt>
                     <dd className="min-w-0 break-words font-medium">{menu[m.key] || <span className="text-gray-400">—</span>}</dd>
                   </div>
                 ))}

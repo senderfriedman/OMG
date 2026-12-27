@@ -60,7 +60,7 @@ export default async function RegisterPage() {
       )}
 
       <section aria-labelledby="children-h" className="card">
-        <h2 id="children-h" className="text-lg font-extrabold">Children</h2>
+        <h2 id="children-h" className="text-lg font-extrabold">🧸 Children</h2>
         <p className="text-sm text-gray-600"><strong>{present.length}</strong> here now. Leave the time blank to use the current time.</p>
         {children.length === 0 ? (
           <p className="mt-3 text-sm">No children yet. <Link className="text-violet-800 underline" href="/children/new">Add a child</Link>.</p>

@@ -36,9 +36,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       {/* The setting's own colours, built from its logo (generated from a checked #rrggbb value). */}
       {theme && <style>{theme}</style>}
-      <header className="no-print sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur">
+      <header className="no-print sticky top-0 z-30 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
-          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 text-base font-bold tracking-tight text-gray-900 lg:max-w-64 lg:flex-initial">
+          <Link href="/" className="font-display flex min-w-0 flex-1 items-center gap-2.5 text-lg font-extrabold text-violet-700 lg:max-w-64 lg:flex-initial">
             {logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="" className="h-9 w-auto max-w-28 shrink-0 object-contain" />
@@ -57,6 +57,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
         </div>
+        {/* Bunting */}
+        <svg aria-hidden="true" className="block h-2.5 w-full" viewBox="0 0 1200 10" preserveAspectRatio="none">
+          {Array.from({ length: 60 }, (_, i) => (
+            <polygon key={i} points={`${i * 20},0 ${i * 20 + 20},0 ${i * 20 + 10},10`} fill={["#fda4af", "#fcd34d", "#7dd3fc", "#bef264", "#c4b5fd"][i % 5]} />
+          ))}
+        </svg>
       </header>
       <main className="mx-auto max-w-6xl px-4 pb-24 pt-8">{children}</main>
       <ReadinessBadge percent={readiness.percent} band={readiness.band} />

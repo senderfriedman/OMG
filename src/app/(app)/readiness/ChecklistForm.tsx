@@ -13,7 +13,7 @@ export function ChecklistForm({ action, items, saved, canEdit }: { action: (s: F
     <form action={formAction} onSubmit={onSubmit} className="space-y-4">
       <FormError message={state.error} />
       {!canEdit && <p className="text-sm text-gray-700">Only the childminder can change these answers.</p>}
-      <ul className="divide-y divide-[#f3ebdf]">
+      <ul className="divide-y divide-gray-100">
         {items.map((d) => (
           <li key={d.key} className="grid gap-2 py-3 sm:grid-cols-[1fr_auto] sm:items-start">
             <label className="flex gap-3">

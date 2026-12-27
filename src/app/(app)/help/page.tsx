@@ -25,7 +25,7 @@ export default async function HelpPage() {
   const closed = cases.filter((c) => c.status === "CLOSED");
 
   const list = (items: typeof cases) => (
-    <ul className="divide-y divide-[#f3ebdf]">
+    <ul className="divide-y divide-gray-100">
       {items.map((c) => {
         const replied = c.status !== "CLOSED" && c.messages[0]?.fromSupport;
         return (

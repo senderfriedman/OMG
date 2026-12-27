@@ -65,7 +65,7 @@ export default async function RegisterPage() {
         {children.length === 0 ? (
           <p className="mt-3 text-sm">No children yet. <Link className="text-violet-800 underline" href="/children/new">Add a child</Link>.</p>
         ) : (
-          <ul className="divide-y divide-[#f3ebdf]">
+          <ul className="divide-y divide-gray-100">
             {children.map((c) => {
               const mine = attendance.filter((a) => a.childId === c.id);
               const open = mine.find((a) => !a.signOutAt);

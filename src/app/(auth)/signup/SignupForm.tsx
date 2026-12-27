@@ -36,7 +36,7 @@ export function SignupForm({ invite, inviteEmail }: { invite?: string; inviteEma
           <input className="input" id={name} name={name} type={type} required={required} autoComplete={ac} />
         </div>
       ))}
-      <div className="rounded-2xl border-2 border-dashed border-[#e9dfd0] p-3">
+      <div className="rounded-2xl border-2 border-dashed border-gray-300 p-3">
         <ImagePicker id="logo" name="logo" label="Your setting's logo (optional)" hint="We'll show it at the top of every page and match the app's colours to it. You can add or change it later in Settings." maxSide={600} keepTransparency onColour={(hex) => setColour(hex ?? "")} />
         <input type="hidden" name="colour" value={colour} />
       </div>

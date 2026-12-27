@@ -47,7 +47,7 @@ export default async function MedicinesPage({ searchParams }: { searchParams: Pr
         <div className="card overflow-x-auto p-0 sm:p-0">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-amber-50"><tr><th className="th">Child</th><th className="th">Medicine</th><th className="th">When to give</th><th className="th">Dates</th><th className="th">Doses</th><th className="th">Status</th></tr></thead>
-            <tbody className="divide-y divide-[#f3ebdf]">
+            <tbody className="divide-y divide-gray-100">
               {permissions.map((p) => (
                 <tr key={p.id}>
                   <td className="td font-medium">{p.child.firstName} {p.child.lastName}</td>

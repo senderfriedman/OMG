@@ -30,7 +30,7 @@ export default async function MenuDayPage({ params }: { params: Promise<{ day: s
       )}
       <MenuForm action={saveMenuDay.bind(null, day)} values={m} />
       {m.changed && (
-        <form action={resetMenuDay.bind(null, day)} className="mt-4 border-t-2 border-[#f3ebdf] pt-4">
+        <form action={resetMenuDay.bind(null, day)} className="mt-4 border-t-2 border-gray-100 pt-4">
           <SubmitButton className="btn-secondary">Go back to the weekly menu for this day</SubmitButton>
         </form>
       )}

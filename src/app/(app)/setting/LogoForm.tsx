@@ -22,7 +22,7 @@ export function LogoForm({ action, colour: saved }: { action: (s: LogoState, d: 
           {found === "yes" ? "We picked this colour from your logo. Change it if you like." : found === "no" ? "We couldn't find a clear colour in your logo, so choose one." : "Picked from your logo automatically when you choose it. You can change it."}
         </p>
         <div className="flex items-center gap-3">
-          <input id="colour" name="colour" type="color" value={colour} onChange={(e) => setColour(e.target.value)} aria-describedby="colour-hint" className="h-11 w-16 cursor-pointer rounded-xl border-2 border-[#e9dfd0] bg-white p-1" />
+          <input id="colour" name="colour" type="color" value={colour} onChange={(e) => setColour(e.target.value)} aria-describedby="colour-hint" className="h-11 w-16 cursor-pointer rounded-xl border-2 border-gray-300 bg-white p-1" />
           <span className="font-mono text-sm">{colour}</span>
         </div>
         <p className="mt-1 text-sm text-gray-600">Buttons are darkened automatically if needed, so text stays easy to read.</p>

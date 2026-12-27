@@ -46,7 +46,7 @@ export default async function AccidentsPage() {
         <div className="card overflow-x-auto p-0 sm:p-0">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-amber-50"><tr><th className="th">When</th><th className="th">Child</th><th className="th">Injury</th><th className="th">Parent informed</th><th className="th">Serious</th></tr></thead>
-            <tbody className="divide-y divide-[#f3ebdf]">
+            <tbody className="divide-y divide-gray-100">
               {accidents.map((a) => (
                 <tr key={a.id}>
                   <td className="td"><Link className="text-violet-800 underline" href={`/accidents/${a.id}`}>{formatDateTime(a.occurredAt)}</Link></td>

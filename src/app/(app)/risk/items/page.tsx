@@ -26,7 +26,7 @@ export default async function RiskItemsPage() {
           <section key={a.value} className="card">
             <h2 className="text-lg font-extrabold">{a.icon} {a.label}</h2>
             {rows.length === 0 ? <p className="text-gray-600">No items.</p> : (
-              <ul className="divide-y divide-[#f3ebdf]">
+              <ul className="divide-y divide-gray-100">
                 {rows.map((i) => (
                   <li key={i.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className={`min-w-0 flex-1 break-words ${i.active ? "" : "text-gray-500 line-through"}`}>{i.label}</span>

@@ -52,7 +52,7 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
       <section className="card" aria-labelledby="meals-h">
         <h2 id="meals-h" className="text-lg font-extrabold">🍽️ What {child.firstName} ate</h2>
         {planned.length > 0 ? (
-          <div className="divide-y divide-[#f3ebdf]">
+          <div className="divide-y divide-gray-100">
             {planned.map((m) => (
               <QuickMeal key={m.value} action={addMeal.bind(null, child.id)} meal={m.value} mealLabel={m.label} food={m.food}
                 current={child.diaryMeals.find((r) => r.meal === m.value && r.food === m.food)?.amount} />
@@ -66,7 +66,7 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
         {child.diaryMeals.length > 0 && (
           <>
             <h3 className="mt-5 font-extrabold">Recorded today</h3>
-            <ul className="divide-y divide-[#f3ebdf]">
+            <ul className="divide-y divide-gray-100">
               {child.diaryMeals.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span className="min-w-0 flex-1 break-words"><strong>{mealLabel(m.meal)}:</strong> {m.food} · <strong>{AMOUNT_LABEL[m.amount]}</strong> <span className="text-sm text-gray-600">({m.recordedBy})</span></span>
@@ -82,7 +82,7 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
         <h2 id="bottle-h" className="text-lg font-extrabold">🍼 Bottles</h2>
         <div className="mt-2"><BottleForm action={addBottle.bind(null, child.id)} /></div>
         {child.diaryBottles.length > 0 && (
-          <ul className="mt-4 divide-y divide-[#f3ebdf]">
+          <ul className="mt-4 divide-y divide-gray-100">
             {child.diaryBottles.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>{formatTime(b.at)} · <strong>{b.ml} ml</strong> <span className="text-sm text-gray-600">({b.recordedBy})</span></span>
@@ -105,7 +105,7 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
           <div className="mt-2"><SleepForm action={startSleep.bind(null, child.id)} label="Fell asleep" id="sleep-time" /></div>
         )}
         {child.diarySleeps.length > 0 && (
-          <ul className="mt-4 divide-y divide-[#f3ebdf]">
+          <ul className="mt-4 divide-y divide-gray-100">
             {child.diarySleeps.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>{formatTime(s.startAt)} – {s.endAt ? <>{formatTime(s.endAt)} <strong>({durationText(minutesBetween(s.startAt, s.endAt))})</strong></> : "still asleep"}</span>
@@ -135,7 +135,7 @@ export default async function DiaryPage({ params }: { params: Promise<{ childId:
           {child.dailyTexts.length > 0 && (
             <>
               <h3 className="mt-4 text-sm font-extrabold">Sent today</h3>
-              <ul className="divide-y divide-[#f3ebdf] text-sm">
+              <ul className="divide-y divide-gray-100 text-sm">
                 {child.dailyTexts.map((t) => (
                   <li key={t.id} className="flex flex-wrap items-center gap-2 py-2">
                     <span className={`pill ${STATUS[t.status][1]}`}>{STATUS[t.status][0]}</span>

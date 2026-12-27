@@ -74,7 +74,7 @@ export default async function ReadinessPage() {
 
       <section className="card">
         <h2 className="text-lg font-extrabold">What to work on</h2>
-        {gaps.length === 0 ? <p className="mt-2 text-gray-700">Nothing to do right now. Keep your records and checklist up to date.</p> : <ul className="divide-y divide-[#f3ebdf]">{gaps.map((i) => <ItemRow key={i.key} item={i} />)}</ul>}
+        {gaps.length === 0 ? <p className="mt-2 text-gray-700">Nothing to do right now. Keep your records and checklist up to date.</p> : <ul className="divide-y divide-gray-100">{gaps.map((i) => <ItemRow key={i.key} item={i} />)}</ul>}
       </section>
 
       <section className="card">
@@ -82,7 +82,7 @@ export default async function ReadinessPage() {
         {AREAS.map((a) => (
           <div key={a} className="mt-4">
             <h3 className="font-extrabold text-violet-800">{a}</h3>
-            <ul className="divide-y divide-[#f3ebdf]">{r.items.filter((i) => i.area === a).map((i) => <ItemRow key={i.key} item={i} />)}</ul>
+            <ul className="divide-y divide-gray-100">{r.items.filter((i) => i.area === a).map((i) => <ItemRow key={i.key} item={i} />)}</ul>
           </div>
         ))}
       </section>

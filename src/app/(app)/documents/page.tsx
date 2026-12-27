@@ -20,7 +20,7 @@ export default async function DocumentsPage() {
   const canDelete = (d: Row) => user.role === "OWNER" || d.uploadedById === user.id;
 
   const table = (rows: Row[]) => (
-    <ul className="mt-3 divide-y-2 divide-[#f3ebdf]">
+    <ul className="mt-3 divide-y-2 divide-gray-100">
       {rows.map((d) => (
         <li key={d.id} className="grid min-w-0 gap-3 py-4 md:grid-cols-[1fr_auto] md:items-start">
           <div className="min-w-0">

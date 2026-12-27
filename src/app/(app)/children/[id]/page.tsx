@@ -52,7 +52,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
 
       <section className="card">
         <h2 className="mb-2 text-lg font-extrabold">Details</h2>
-        <dl className="divide-y divide-[#f3ebdf]">
+        <dl className="divide-y divide-gray-100">
           <Row label="Date of birth" value={formatDate(child.dateOfBirth)} />
           <Row label="Home address" value={child.homeAddress} />
           <Row label="Normally lives with" value={child.livesWith} />
@@ -96,7 +96,7 @@ export default async function ChildPage({ params, searchParams }: { params: Prom
         {child.contacts.length === 0 ? (
           <p className="mb-4 text-sm text-gray-700">No contacts yet.</p>
         ) : (
-          <ul className="mb-6 divide-y divide-[#f3ebdf]">
+          <ul className="mb-6 divide-y divide-gray-100">
             {child.contacts.map((c) => (
               <li key={c.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="text-sm">

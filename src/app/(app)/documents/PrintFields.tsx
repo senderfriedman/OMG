@@ -5,7 +5,7 @@ type Values = { copies?: number; printColour?: string; doubleSided?: boolean; pr
 /** Printing instructions: how many copies, colour, sides and any notes. */
 export function PrintFields({ idPrefix, values = {} }: { idPrefix: string; values?: Values }) {
   return (
-    <fieldset className="grid min-w-0 gap-3 rounded-2xl border-2 border-[#f0e6d6] p-3 sm:grid-cols-3">
+    <fieldset className="grid min-w-0 gap-3 rounded-2xl border-2 border-gray-200 p-3 sm:grid-cols-3">
       <legend className="px-1 font-extrabold">🖨️ Printing instructions</legend>
       <div><label className="label" htmlFor={`${idPrefix}-copies`}>Copies</label><input className="input" id={`${idPrefix}-copies`} name="copies" type="number" inputMode="numeric" min={1} max={MAX_COPIES} defaultValue={values.copies ?? 1} required /></div>
       <div>

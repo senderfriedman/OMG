@@ -80,7 +80,7 @@ export default async function ChildDevelopmentPage({ params, searchParams }: { p
         ) : (
           <ol className="space-y-3">
             {child.observations.map((o) => (
-              <li key={o.id} className="rounded-2xl border-2 border-[#f3ebdf] p-4">
+              <li key={o.id} className="rounded-2xl border-2 border-gray-100 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-extrabold">{formatDate(o.observedOn)} <span className="font-semibold text-gray-600">· {o.recordedBy?.name ?? "—"}</span></p>
                   <AreaChips areas={o.areas} />

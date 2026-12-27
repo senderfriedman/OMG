@@ -20,11 +20,11 @@ export default async function PlannerPage({ searchParams }: { searchParams: Prom
 }
 
 function ViewSwitch({ view, day }: { view: "month" | "week"; day: string }) {
-  const base = "rounded-full px-4 py-2 text-sm font-extrabold";
+  const base = "rounded-lg px-4 py-1.5 text-sm font-semibold";
   return (
-    <nav aria-label="Planner view" className="no-print inline-flex rounded-full bg-amber-100 p-1">
-      <Link href={`/planner?month=${monthStart(day)}`} aria-current={view === "month" ? "page" : undefined} className={`${base} ${view === "month" ? "bg-white text-violet-900 shadow" : "text-amber-900"}`}>Month</Link>
-      <Link href={`/planner?view=week&week=${weekStart(day)}`} aria-current={view === "week" ? "page" : undefined} className={`${base} ${view === "week" ? "bg-white text-violet-900 shadow" : "text-amber-900"}`}>Week</Link>
+    <nav aria-label="Planner view" className="no-print inline-flex rounded-xl bg-gray-100 p-1">
+      <Link href={`/planner?month=${monthStart(day)}`} aria-current={view === "month" ? "page" : undefined} className={`${base} ${view === "month" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600"}`}>Month</Link>
+      <Link href={`/planner?view=week&week=${weekStart(day)}`} aria-current={view === "week" ? "page" : undefined} className={`${base} ${view === "week" ? "bg-white text-gray-900 shadow-sm" : "text-gray-600"}`}>Week</Link>
     </nav>
   );
 }
@@ -59,7 +59,7 @@ async function MonthView({ month }: { month?: string }) {
       </div>
       <div className="no-print flex flex-wrap items-center gap-2">
         <Link className="btn-secondary" href={`/planner?month=${addMonths(first, -1)}`}>← <span className="sr-only">Previous month</span><span aria-hidden="true">Prev</span></Link>
-        <h2 className="pill bg-amber-100 px-4 py-2 text-base text-amber-900">{formatMonth(first)}</h2>
+        <h2 className="inline-flex items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-800 ring-1 ring-gray-200">{formatMonth(first)}</h2>
         <Link className="btn-secondary" href={`/planner?month=${addMonths(first, 1)}`}><span className="sr-only">Next month</span><span aria-hidden="true">Next</span> →</Link>
         {ym !== today.slice(0, 7) && <Link className="btn-secondary" href="/planner">This month</Link>}
         <PrintButton />
@@ -71,7 +71,7 @@ async function MonthView({ month }: { month?: string }) {
           const t = themeBy.get(mon);
           return (
             <section key={mon} aria-label={`Week of ${formatShortDay(mon)}`} className="card overflow-hidden p-0 sm:p-0">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#f3ebdf] bg-amber-50/60 px-4 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gray-100 bg-gray-50 px-4 py-2">
                 <p className="min-w-0 text-sm">
                   <span className="font-extrabold text-gray-600">Week of {formatShortDay(mon).replace(/^\w+ /, "")}</span>
                   {t ? <span className="ml-2 font-extrabold text-violet-900">🌟 {t.theme}</span> : <span className="ml-2 text-gray-500">No theme yet</span>}
@@ -83,7 +83,7 @@ async function MonthView({ month }: { month?: string }) {
                   const list = byDay.get(d) ?? [];
                   const outside = d.slice(0, 7) !== ym;
                   return (
-                    <li key={d} className={`min-h-24 min-w-0 border-[#f3ebdf] p-2 sm:border-l-2 sm:first:border-l-0 ${outside ? "bg-gray-50 text-gray-400" : ""} ${d === today ? "bg-violet-50" : ""}`}>
+                    <li key={d} className={`min-h-24 min-w-0 border-gray-100 p-2 sm:border-l-2 sm:first:border-l-0 ${outside ? "bg-gray-50 text-gray-400" : ""} ${d === today ? "bg-violet-50" : ""}`}>
                       <div className="flex items-center justify-between">
                         <span className={`text-sm font-extrabold ${d === today ? "rounded-full bg-violet-700 px-2 text-white" : ""}`}>
                           <span className="sm:hidden">{formatShortDay(d)}</span><span className="hidden sm:inline">{dayNum(d)}</span>
@@ -160,7 +160,7 @@ async function WeekView({ week }: { week?: string }) {
               ) : (
                 <ul className="space-y-2">
                   {list.map((a) => (
-                    <li key={a.id} className="rounded-2xl bg-amber-50 p-3 text-sm">
+                    <li key={a.id} className="rounded-xl border border-gray-100 bg-gray-50 p-3 text-sm">
                       <p className="break-words font-extrabold">{a.time && <span className="mr-1 text-violet-800">{a.time}</span>}{a.title}</p>
                       {a.details && <p className="mt-1 whitespace-pre-line break-words">{a.details}</p>}
                       <div className="mt-1"><AreaChips areas={a.areas} /></div>

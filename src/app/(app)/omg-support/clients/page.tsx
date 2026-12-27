@@ -53,7 +53,7 @@ export default async function ClientsPage() {
         {pending.length === 0 ? (
           <p className="mt-2 text-gray-700">None.</p>
         ) : (
-          <ul className="mt-2 divide-y divide-[#f3ebdf]">
+          <ul className="mt-2 divide-y divide-gray-100">
             {pending.map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm">
                 <div className="min-w-0 flex-1">
@@ -72,7 +72,7 @@ export default async function ClientsPage() {
       <section className="card">
         <h2 className="text-lg font-extrabold">Clients</h2>
         <p className="mb-3 text-sm text-gray-700">Every setting with an account. Switching a client off signs everyone in that setting out and stops them signing in. Their records are kept. Turn on the daily texts add-on for clients who have paid for it.</p>
-        <ul className="divide-y divide-[#f3ebdf]">
+        <ul className="divide-y divide-gray-100">
           {settings.map((s) => {
             const thisMonth = usage.get(`${s.id}|this`), lastMonth = usage.get(`${s.id}|last`);
             return (
@@ -125,7 +125,7 @@ export default async function ClientsPage() {
         {recentTexts.length === 0 ? (
           <p className="text-sm text-gray-700">None yet. A text is only made when a child is signed out, their setting has the add-on on, and a parent has Daily text switched on.</p>
         ) : (
-          <ul className="divide-y divide-[#f3ebdf] text-sm">
+          <ul className="divide-y divide-gray-100 text-sm">
             {recentTexts.map((t) => (
               <li key={t.id} className="py-2">
                 <span className={`pill ${t.status === "SENT" ? "bg-lime-100 text-lime-900" : t.status === "FAILED" ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900"}`}>{t.status === "SENT" ? "Sent" : t.status === "FAILED" ? "Failed" : "Not sent"}</span>{" "}

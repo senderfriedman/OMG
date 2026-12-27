@@ -42,7 +42,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           label={closed ? "Reply to open this case again" : "Add a reply"}
         />
         {!closed && (
-          <form action={closeOwnCase.bind(null, c.id)} className="border-t border-[#f3ebdf] pt-4">
+          <form action={closeOwnCase.bind(null, c.id)} className="border-t border-gray-100 pt-4">
             <p className="mb-2 text-sm text-gray-700">Sorted? You can close the case yourself.</p>
             <SubmitButton className="btn-secondary">Close case</SubmitButton>
           </form>

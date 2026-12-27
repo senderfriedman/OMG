@@ -20,7 +20,7 @@ export default async function RiskHistoryPage() {
       <Link className="btn-secondary" href="/risk">Back to today</Link>
       <section className="card">
         {checks.length === 0 ? <p>No checks saved yet.</p> : (
-          <ul className="divide-y divide-[#f3ebdf]">
+          <ul className="divide-y divide-gray-100">
             {checks.map((c) => {
               const day = c.day.toISOString().slice(0, 10);
               return (

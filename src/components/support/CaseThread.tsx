@@ -6,8 +6,8 @@ export function CaseThread({ messages }: { messages: CaseMessage[] }) {
   return (
     <ol className="space-y-3">
       {messages.map((m) => (
-        <li key={m.id} className={`rounded-2xl border-2 p-4 ${m.fromSupport ? "border-violet-200 bg-violet-50" : "border-[#f0e6d6] bg-white"}`}>
-          <p className="text-sm font-bold text-[#4a4560]">
+        <li key={m.id} className={`rounded-2xl border-2 p-4 ${m.fromSupport ? "border-violet-200 bg-violet-50" : "border-gray-200 bg-white"}`}>
+          <p className="text-sm font-bold text-gray-700">
             {m.fromSupport ? `${m.authorName} (OMG team)` : m.authorName}
             <span className="font-normal text-gray-600"> · {formatDateTime(m.createdAt)}</span>
           </p>

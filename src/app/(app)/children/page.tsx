@@ -42,7 +42,7 @@ export default async function ChildrenPage({ searchParams }: { searchParams: Pro
                 <th className="th">Key person</th><th className="th">Allergies</th><th className="th">Contacts</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f3ebdf]">
+            <tbody className="divide-y divide-gray-100">
               {children.map((c) => (
                 <tr key={c.id}>
                   <td className="td font-medium">

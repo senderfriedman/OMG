@@ -10,7 +10,7 @@ export function WeekNav({ path, monday }: { path: string; monday: string }) {
   return (
     <div className="no-print flex flex-wrap items-center gap-2">
       <Link className="btn-secondary" href={`${path}${sep}week=${addDays(monday, -7)}`}>← Last week</Link>
-      <span className="pill bg-amber-100 px-4 py-2 text-sm text-amber-900">
+      <span className="inline-flex items-center rounded-xl bg-white px-4 py-2 text-sm font-semibold text-gray-800 ring-1 ring-gray-200">
         {formatDate(dayToDate(monday))} – {formatDate(dayToDate(friday))}
       </span>
       <Link className="btn-secondary" href={`${path}${sep}week=${addDays(monday, 7)}`}>Next week →</Link>

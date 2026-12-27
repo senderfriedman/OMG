@@ -56,7 +56,7 @@ export default async function RecordsPage({ searchParams }: { searchParams: Prom
                   <th className="th">Hours</th><th className="th">Dropped off by</th><th className="th">Collected by</th><th className="th no-print"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#f3ebdf]">
+              <tbody className="divide-y divide-gray-100">
                 {attendance.map((a) => (
                   <tr key={a.id}>
                     <td className="td font-medium">{a.child.firstName} {a.child.lastName}</td>

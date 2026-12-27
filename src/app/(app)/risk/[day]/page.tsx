@@ -33,7 +33,7 @@ export default async function RiskDayPage({ params }: { params: Promise<{ day: s
         return (
           <section key={a.value} className="card">
             <h2 className="text-lg font-extrabold">{a.icon} {a.label}</h2>
-            <ul className="divide-y divide-[#f3ebdf]">
+            <ul className="divide-y divide-gray-100">
               {rows.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
                   <div className="min-w-0 flex-1">

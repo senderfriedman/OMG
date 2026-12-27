@@ -19,15 +19,15 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/", label: "Dashboard", icon: "🏠" },
     { href: "/register", label: "Register", icon: "📋", also: ["/records", "/diary"] },
     { href: "/children", label: "Child profiles", icon: "🧸" },
+    { href: "/planner", label: "Planner", icon: "🗓️" },
+    { href: "/risk", label: "Risk checks", icon: "🦺" },
+    { href: "/documents", label: "Documents", icon: "🖨️" },
+  ];
+  const more = [
     { href: "/medicines", label: "Medicines", icon: "💊" },
     { href: "/accidents", label: "Accidents", icon: "🩹" },
     { href: "/development", label: "Development", icon: "🌱" },
     { href: "/menu", label: "Menu", icon: "🍎" },
-    { href: "/planner", label: "Planner", icon: "🗓️" },
-  ];
-  const more = [
-    { href: "/risk", label: "Risk checks", icon: "🦺" },
-    { href: "/documents", label: "Documents", icon: "🖨️" },
     { href: "/readiness", label: "Inspection readiness", icon: "⭐" },
     ...(user.role === "OWNER" ? [{ href: "/setting", label: "Settings", icon: "⚙️" }] : []),
     ...(isSupportTeam(user.email) ? [{ href: "/omg-support", label: "OMG team", icon: "🛟" }] : []),
@@ -36,38 +36,33 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <>
       {/* The setting's own colours, built from its logo (generated from a checked #rrggbb value). */}
       {theme && <style>{theme}</style>}
-      <header className="no-print px-3 pt-3">
-        <div className="mx-auto max-w-6xl rounded-3xl border-2 border-[#f0e6d6] bg-white px-4 py-3 shadow-[0_4px_0_#f0e6d6]">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link href="/" className="flex min-w-0 flex-1 items-center gap-3 break-words text-lg font-black tracking-tight text-violet-700 sm:text-2xl">
-              {logo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="" className="h-11 w-auto max-w-36 shrink-0 object-contain sm:h-12" />
-              )}
-              <span className="min-w-0">{user.setting.name}</span>
-            </Link>
-            <div className="ml-auto flex shrink-0 items-center gap-3 text-sm">
-              <span className="hidden font-bold text-[#4a4560] sm:inline">Hi, {user.name.split(" ")[0]}!</span>
-              <form action={logout}>
-                <button className="btn-secondary min-h-9 px-4" type="submit">Sign out</button>
-              </form>
-            </div>
-            <div className="w-full border-t-2 border-[#f3ebdf] pt-2">
-              <NavLinks main={main} more={more} />
-            </div>
+      <header className="no-print sticky top-0 z-30 border-b border-gray-200 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2.5">
+          <Link href="/" className="flex min-w-0 flex-1 items-center gap-2.5 text-base font-bold tracking-tight text-gray-900 lg:max-w-64 lg:flex-initial">
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="" className="h-9 w-auto max-w-28 shrink-0 object-contain" />
+            ) : (
+              <span aria-hidden="true" className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-sm font-bold text-white">{user.setting.name.slice(0, 1).toUpperCase()}</span>
+            )}
+            <span className="min-w-0 truncate">{user.setting.name}</span>
+          </Link>
+          <div className="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+            <NavLinks main={main} more={more} />
+          </div>
+          <div className="flex shrink-0 items-center gap-3 text-sm">
+            <span className="hidden text-gray-600 xl:inline">{user.name.split(" ")[0]}</span>
+            <form action={logout}>
+              <button className="btn-secondary min-h-9 px-3" type="submit">Sign out</button>
+            </form>
           </div>
         </div>
-        <svg aria-hidden="true" className="mx-auto mt-1 block h-4 w-full max-w-6xl" viewBox="0 0 600 16" preserveAspectRatio="none">
-          {Array.from({ length: 20 }, (_, i) => (
-            <polygon key={i} points={`${i * 30 + 3},0 ${i * 30 + 27},0 ${i * 30 + 15},14`} fill={["#fb7185", "#fbbf24", "#38bdf8", "#84cc16", "#a78bfa"][i % 5]} />
-          ))}
-        </svg>
       </header>
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pb-24 pt-8">{children}</main>
       <ReadinessBadge percent={readiness.percent} band={readiness.band} />
       <Link
         href="/help"
-        className="no-print fixed bottom-4 end-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-violet-600 px-5 py-2.5 font-extrabold text-white shadow-[0_4px_0_var(--color-violet-800)] transition hover:bg-violet-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
+        className="no-print fixed bottom-4 end-4 z-40 inline-flex min-h-11 items-center gap-2 rounded-full bg-violet-600 px-5 py-2 font-semibold text-white shadow-md transition hover:bg-violet-700 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-amber-400"
       >
         <span aria-hidden="true">💬</span>
         Help

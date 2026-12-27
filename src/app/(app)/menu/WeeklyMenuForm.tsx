@@ -15,7 +15,7 @@ export function WeeklyMenuForm({ action, values }: { action: (s: FormState, d: F
       {state.saved && !state.error && <p role="status" className="rounded-xl bg-lime-50 px-3 py-2 font-bold text-lime-900">Weekly menu saved. It repeats every week.</p>}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
         {DAYS.map((name, i) => (
-          <fieldset key={name} className="min-w-0 rounded-2xl border-2 border-[#f0e6d6] p-3">
+          <fieldset key={name} className="min-w-0 rounded-2xl border-2 border-gray-200 p-3">
             <legend className="px-1 font-extrabold">{name}</legend>
             <div className="space-y-2">
               {MEALS.map((m) => (

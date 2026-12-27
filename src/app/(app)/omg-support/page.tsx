@@ -44,7 +44,7 @@ export default async function SupportTeamPage({ searchParams }: { searchParams: 
         <div className="card overflow-x-auto p-0 sm:p-0">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-amber-50"><tr><th className="th">Case</th><th className="th">Setting</th><th className="th">Type</th><th className="th">Status</th><th className="th">Updated</th></tr></thead>
-            <tbody className="divide-y divide-[#f3ebdf]">
+            <tbody className="divide-y divide-gray-100">
               {cases.map((c) => {
                 const waiting = c.status !== "CLOSED" && c.messages[0] && !c.messages[0].fromSupport;
                 return (

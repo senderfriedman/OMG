@@ -31,9 +31,9 @@ export function RiskForm({ action, items, notes, done }: { action: (s: FormState
       {groups.map((g) => {
         const rows = items.filter((i) => i.area === g);
         return (
-          <fieldset key={g} className="rounded-2xl border-2 border-[#f0e6d6] p-3">
+          <fieldset key={g} className="rounded-2xl border-2 border-gray-200 p-3">
             <legend className="px-2 text-lg font-extrabold">{rows[0].areaLabel}</legend>
-            <ul className="divide-y divide-[#f3ebdf]">
+            <ul className="divide-y divide-gray-100">
               {rows.map((item) => {
                 const value = results[item.id];
                 return (

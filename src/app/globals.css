@@ -1,8 +1,11 @@
 @import "tailwindcss";
-@import "@fontsource-variable/nunito";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @theme {
-  --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Calmer weights everywhere: "extrabold" and "black" render a step lighter. */
+  --font-weight-extrabold: 700;
+  --font-weight-black: 800;
 }
 
 :root {
@@ -10,36 +13,35 @@
 }
 
 body {
-  background-color: #fff9f0;
-  background-image: radial-gradient(#f5e6cf 1.2px, transparent 1.2px);
-  background-size: 22px 22px;
-  color: #2d2a3e;
+  background-color: #f7f6f3;
+  color: #1f1d2b;
+  font-feature-settings: "ss01";
 }
 
 /* Shared form controls */
 @utility input {
-  @apply block w-full rounded-xl border-2 border-[#e9dfd0] bg-white px-3 py-2 text-base transition-colors focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-200;
+  @apply block w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-base transition-colors placeholder:text-gray-400 focus:border-violet-500 focus:outline-none focus:ring-4 focus:ring-violet-100;
 }
 @utility label {
-  @apply mb-1 block text-sm font-bold text-[#4a4560];
+  @apply mb-1 block text-sm font-semibold text-gray-700;
 }
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-extrabold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-300 disabled:opacity-50 motion-safe:active:scale-95;
+  @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-violet-200 disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-violet-600 text-white shadow-[0_3px_0_var(--color-violet-800)] hover:bg-violet-700;
+  @apply btn bg-violet-600 text-white shadow-sm hover:bg-violet-700;
 }
 @utility btn-secondary {
-  @apply btn border-2 border-[#e9dfd0] bg-white text-[#2d2a3e] hover:border-violet-300 hover:bg-violet-50;
+  @apply btn border border-gray-300 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50;
 }
 @utility btn-danger {
-  @apply btn border-2 border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
+  @apply btn border border-rose-200 bg-white text-rose-700 hover:bg-rose-50;
 }
 @utility card {
-  @apply rounded-3xl border-2 border-[#f0e6d6] bg-white p-5 shadow-[0_4px_0_#f0e6d6] sm:p-6;
+  @apply rounded-2xl border border-gray-200/80 bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04)] sm:p-6;
 }
 @utility th {
-  @apply px-3 py-3 text-left text-xs font-extrabold uppercase tracking-wide text-[#6b6580];
+  @apply px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500;
 }
 @utility td {
   @apply px-3 py-3 align-top text-sm;
@@ -47,7 +49,7 @@ body {
 
 /* Small coloured label pills */
 @utility pill {
-  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold;
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
 }
 
 @media screen {

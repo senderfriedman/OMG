@@ -60,7 +60,7 @@ export default async function PermissionPage({ params }: { params: Promise<{ id:
         {p.doses.length === 0 ? (
           <p className="text-sm">No doses recorded.</p>
         ) : (
-          <ul className="divide-y divide-[#f3ebdf]">
+          <ul className="divide-y divide-gray-100">
             {p.doses.map((d) => (
               <li key={d.id} className="flex flex-wrap items-end justify-between gap-3 py-3 text-sm">
                 <div>

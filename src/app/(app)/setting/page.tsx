@@ -26,7 +26,7 @@ export default async function SettingPage() {
         {logo && (
           <div className="mb-5 flex flex-wrap items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="Your current logo" className="max-h-24 max-w-60 rounded-xl border-2 border-[#f0e6d6] bg-white object-contain p-2" />
+            <img src={`/logo?v=${logo.updatedAt.getTime()}`} alt="Your current logo" className="max-h-24 max-w-60 rounded-xl border-2 border-gray-200 bg-white object-contain p-2" />
             <form action={removeLogo}><SubmitButton className="btn-danger">Remove logo</SubmitButton></form>
           </div>
         )}

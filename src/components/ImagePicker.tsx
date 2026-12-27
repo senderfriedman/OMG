@@ -46,7 +46,7 @@ export function ImagePicker({ id, name, label, hint, maxSide, keepTransparency =
       <input ref={input} className="input" id={id} name={name} type="file" accept="image/png,image/jpeg,image/webp" required={required}
         aria-describedby={hint ? `${id}-hint` : undefined} onChange={onChange} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {preview && <img src={preview} alt="Preview of the chosen picture" className="mt-2 max-h-32 rounded-xl border-2 border-[#f0e6d6] bg-white object-contain p-1" />}
+      {preview && <img src={preview} alt="Preview of the chosen picture" className="mt-2 max-h-32 rounded-xl border-2 border-gray-200 bg-white object-contain p-1" />}
     </div>
   );
 }

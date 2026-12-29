@@ -30,6 +30,8 @@ services:
         sync: false # optional: one approved sender name for every text
       - key: SMSWORKS_API_KEY
         sync: false # optional alternative to ClickSend: API key from The SMS Works
+      - key: EMAIL_FROM
+        sync: false # parent feedback emails: the sending address, added and verified in ClickSend first
       - key: SMARTSUITE_API_KEY
         sync: false # SmartSuite: API key (profile picture > API Key)
       - key: SMARTSUITE_WORKSPACE_ID

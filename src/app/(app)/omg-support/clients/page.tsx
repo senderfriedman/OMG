@@ -8,6 +8,7 @@ import { inviteClient, revokeInvite, sendTestText, setClientActive, setTextAddon
 import { TestTextForm } from "./TestTextForm";
 import { smsProvider } from "@/lib/sms";
 import { InviteForm } from "./InviteForm";
+import { Stars } from "../../feedback/Stars";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,9 @@ export default async function ClientsPage() {
   const lastStart = ym[1] === 1 ? monthStart(ym[0] - 1, 12) : monthStart(ym[0], ym[1] - 1);
   const sent = await db.dailyText.findMany({ where: { status: "SENT", createdAt: { gte: lastStart } }, select: { settingId: true, parts: true, createdAt: true } });
   const recentTexts = await db.dailyText.findMany({ orderBy: { createdAt: "desc" }, take: 15, include: { setting: { select: { name: true } }, child: { select: { firstName: true } } } });
+  // Parents' overall rating per client over the last 12 months (answers themselves stay with the childminder).
+  const ratingRows = await db.feedbackResponse.groupBy({ by: ["settingId"], where: { submittedOn: { gte: new Date(now.getTime() - 365 * 86_400_000) } }, _avg: { overall: true }, _count: true });
+  const ratings = new Map(ratingRows.map((r) => [r.settingId, { average: r._avg.overall === null ? null : Math.round(r._avg.overall * 10) / 10, count: r._count }]));
   const usage = new Map<string, { texts: number; parts: number }>();
   for (const t of sent) {
     const k = `${t.settingId}|${t.createdAt >= thisStart ? "this" : "last"}`;
@@ -81,6 +85,7 @@ export default async function ClientsPage() {
                   <p className="break-words text-base font-extrabold">{s.name}</p>
                   <p className="break-words">{s.users[0] ? <>{s.users[0].name} · <span className="text-gray-600">{s.users[0].email}</span></> : "No owner"}</p>
                   <p className="text-gray-600">{s._count.users} staff · {s._count.children} children · joined {formatDate(s.createdAt)}</p>
+                  <p className="mt-1">💌 Parent rating: {ratings.get(s.id) ? <><Stars value={ratings.get(s.id)!.average} /> <span className="text-gray-600">({ratings.get(s.id)!.count})</span></> : <span className="text-gray-600">no feedback yet</span>}</p>
                 </div>
                 <div className="text-sm">
                   <p className="label">Access to OMG</p>

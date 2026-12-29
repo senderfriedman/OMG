@@ -27,6 +27,10 @@ model Setting {
   textAddon          Boolean  @default(false) // paid add-on: daily summary texts to parents, switched on by OMG
   textSender         String   @default("") // name the texts come from (3-11 letters/digits); blank = setting name
   smartsuiteId       String?  @unique // this client's record in SmartSuite's Clients & Settings, linked by the OMG team
+  feedbackSchedule   FeedbackSchedule @default(MANUAL) // when the parent feedback survey goes out
+  feedbackYearlyOn   String   @default("") // MM-DD, for a yearly survey
+  feedbackIntro      String   @default("") // the childminder's own words at the top of the email and survey
+  feedbackPushed     String   @default("") // last rating sent to SmartSuite, to send only changes
   createdAt          DateTime @default(now())
 
   users              User[]
@@ -52,6 +56,9 @@ model Setting {
   dailyTexts         DailyText[]
   riskItems          RiskCheckItem[]
   riskAssessments    RiskAssessment[]
+  feedbackQuestions  FeedbackQuestion[]
+  feedbackRounds     FeedbackRound[]
+  feedbackResponses  FeedbackResponse[]
 }
 
 model User {
@@ -712,4 +719,80 @@ model SyncLog {
   message   String   @default("")
 
   @@index([at])
+}
+
+enum FeedbackSchedule {
+  MANUAL // only when the childminder sends it
+  TERMLY // 4 weeks into each term
+  YEARLY // on a date the childminder chooses
+}
+
+enum FeedbackKind {
+  RATING // 1 to 5 stars
+  YES_NO
+  CHOICE // pick one of the options
+  SHORT  // a line of text
+  LONG   // a paragraph
+}
+
+// A question the childminder asks parents. The overall rating is always asked and isn't stored here.
+model FeedbackQuestion {
+  id        String       @id @default(cuid())
+  settingId String
+  setting   Setting      @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  text      String
+  kind      FeedbackKind
+  options   String[]     // for CHOICE
+  required  Boolean      @default(false)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+
+  @@index([settingId])
+}
+
+// One sending of the survey. Questions are copied in, so later edits don't change past results.
+model FeedbackRound {
+  id          String    @id @default(cuid())
+  settingId   String
+  setting     Setting   @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  closesAt    DateTime
+  scheduleKey String?   // e.g. "TERM:Spring 2027" or "YEAR:2027", so a scheduled survey goes once
+  sentByName  String    @default("") // blank when sent by the schedule
+  intro       String    @default("")
+  questions   Json      // [{ id, text, kind, options, required }]
+  actionNotes String    @default("") // what the childminder did about the feedback
+  invites     FeedbackInvite[]
+  responses   FeedbackResponse[]
+
+  @@unique([settingId, scheduleKey])
+  @@index([settingId])
+}
+
+// One parent's email link. Not linked to their answers, so anonymous answers stay anonymous.
+model FeedbackInvite {
+  id        String        @id @default(cuid())
+  roundId   String
+  round     FeedbackRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  email     String
+  tokenHash String        @unique
+  status    String        @default("PENDING") // PENDING, SENT, FAILED
+  error     String        @default("")
+  used      Boolean       @default(false)
+
+  @@unique([roundId, email])
+}
+
+model FeedbackResponse {
+  id          String        @id @default(cuid())
+  roundId     String
+  round       FeedbackRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  settingId   String
+  setting     Setting       @relation(fields: [settingId], references: [id], onDelete: Cascade)
+  submittedOn DateTime      @db.Date // the day only, so it can't be matched to an email by time
+  overall     Int           // 1 to 5
+  name        String        @default("") // blank means anonymous
+  answers     Json          // { [questionId]: string | number }
+
+  @@index([settingId, submittedOn])
 }

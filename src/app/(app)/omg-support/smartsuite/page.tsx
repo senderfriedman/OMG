@@ -54,6 +54,10 @@ export default async function SmartSuitePage() {
           so there&apos;s time to make changes in SmartSuite first. After that, any change in SmartSuite reaches the app at the next check. The app checks every 30 minutes.
           Nothing is ever deleted.
         </p>
+        <p className="text-sm text-gray-700">
+          💌 Each linked client&apos;s rating from parents (last 12 months) is also sent to SmartSuite, into two number fields in Clients &amp; Settings
+          called <strong>Parent Feedback Rating</strong> and <strong>Parent Feedback Responses</strong>. Add those fields in SmartSuite once.
+        </p>
         {connected && <ActionButton action={runSync} label="Check SmartSuite now" />}
         {last && <p className="text-xs text-gray-600">Last check: {formatDateTime(last.ranAt)}.</p>}
       </section>

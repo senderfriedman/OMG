@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/development", label: "Development", icon: "🌱" },
     { href: "/menu", label: "Menu", icon: "🍎" },
     { href: "/readiness", label: "Inspection readiness", icon: "⭐" },
-    ...(user.role === "OWNER" ? [{ href: "/setting", label: "Settings", icon: "⚙️" }] : []),
+    ...(user.role === "OWNER" ? [{ href: "/feedback", label: "Parent feedback", icon: "💌" }, { href: "/setting", label: "Settings", icon: "⚙️" }] : []),
     ...(isSupportTeam(user.email) ? [{ href: "/omg-support", label: "OMG team", icon: "🛟" }] : []),
   ];
   return (

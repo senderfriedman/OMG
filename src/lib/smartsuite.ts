@@ -42,3 +42,15 @@ export async function listRecords(tableId: string): Promise<SsRecord[]> {
   }
   return all;
 }
+
+/** A table's fields as label → slug, read from SmartSuite so new fields can be found by name. */
+export async function fieldSlugs(tableId: string): Promise<Map<string, string>> {
+  const data = await call(`/applications/${tableId}/`, { method: "GET" });
+  const fields: { slug?: string; label?: string }[] = Array.isArray(data?.structure) ? data.structure : [];
+  return new Map(fields.filter((f) => f.slug && f.label).map((f) => [f.label!.trim().toLowerCase(), f.slug!]));
+}
+
+/** Changes some fields on one record. */
+export async function updateRecord(tableId: string, recordId: string, values: Record<string, unknown>) {
+  await call(`/applications/${tableId}/records/${recordId}/`, { method: "PATCH", body: values });
+}

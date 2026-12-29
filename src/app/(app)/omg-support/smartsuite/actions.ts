@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireSupportTeam } from "@/lib/support";
 import { syncChildren } from "@/lib/smartsuite-sync";
+import { pushRatingsToSmartSuite } from "@/lib/feedback-send";
 import { dayToDate, isValidDay } from "@/lib/time";
 
 export type ActionState = { error?: string; ok?: string };
@@ -12,8 +13,10 @@ export async function runSync(): Promise<ActionState> {
   await requireSupportTeam();
   try {
     const r = await syncChildren();
+    const ratings = await pushRatingsToSmartSuite().catch((e) => (e instanceof Error ? e.message : "Couldn't send parent ratings."));
     revalidatePath(PATH);
-    return { ok: `Done: ${r.created} added, ${r.updated} kept up to date, ${r.waiting.length} waiting${r.errors ? `, ${r.errors} failed (see the log)` : ""}.` };
+    const done = `Done: ${r.created} added, ${r.updated} kept up to date, ${r.waiting.length} waiting${r.errors ? `, ${r.errors} failed (see the log)` : ""}.`;
+    return ratings ? { error: `${done} Parent ratings weren't sent: ${ratings}` } : { ok: done };
   } catch (e) {
     return { error: e instanceof Error ? e.message : "The check failed." };
   }

@@ -85,6 +85,16 @@ statutory framework for childminders requires for daily running.
   links each client on OMG team > SmartSuite, sets term dates, can add a child
   early and sees a sync log. Set `SMARTSUITE_API_KEY` and
   `SMARTSUITE_WORKSPACE_ID`. Nothing is ever deleted.
+- **Parent feedback** — the childminder chooses their own survey questions
+  (star ratings, yes/no, choices, short or long answers), plus one overall
+  rating every setting asks. Parents get an email with a personal link and can
+  add their name or stay anonymous; answers aren't linked to the email. It goes
+  when the childminder sends it, once a term (4 weeks in) or once a year on a
+  chosen date. Results show averages, tallies and comments, with a "You said,
+  we did" note. The OMG team sees each client's overall rating (not the
+  answers), and it's copied to SmartSuite's Clients & Settings fields
+  "Parent Feedback Rating" and "Parent Feedback Responses". Emails go through
+  ClickSend: set `EMAIL_FROM` to a sending address verified in ClickSend.
 - **Inspection readiness** — a guide score shown bottom left on every page,
   with a page listing what to work on by Ofsted inspection area. It combines
   records in the app (child records, collection, register, telling parents

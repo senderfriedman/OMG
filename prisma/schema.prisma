@@ -21,6 +21,7 @@ model Setting {
   name               String
   address            String
   phone              String
+  email              String   @default("") // the childminder's email for parents: replies to feedback emails go here
   ofstedNumber       String?
   active             Boolean  @default(true) // false: OMG has switched off this client's access
   brandColor         String? // #rrggbb taken from the logo; the app's colours are built from it

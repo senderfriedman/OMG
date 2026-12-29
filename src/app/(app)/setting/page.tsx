@@ -18,7 +18,7 @@ export default async function SettingPage() {
       <PageTitle icon="⚙️">Settings</PageTitle>
       <section className="card" aria-labelledby="details-h">
         <h2 id="details-h" className="mb-3 text-lg font-extrabold">🏡 Your setting</h2>
-        <DetailsForm action={saveSettingDetails} values={{ name: user.setting.name, address: user.setting.address, phone: user.setting.phone, ofstedNumber: user.setting.ofstedNumber ?? "" }} />
+        <DetailsForm action={saveSettingDetails} values={{ name: user.setting.name, address: user.setting.address, phone: user.setting.phone, email: user.setting.email, ofstedNumber: user.setting.ofstedNumber ?? "" }} />
       </section>
       <section className="card" aria-labelledby="logo-h">
         <h2 id="logo-h" className="mb-1 text-lg font-extrabold">🎨 Logo and colours</h2>

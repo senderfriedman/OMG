@@ -61,6 +61,11 @@ export default async function FeedbackPage() {
               <SendButton action={sendNow} count={recipients.length} />
             </>
           )}
+          <p className="text-sm text-gray-700">
+            Parents see it as from <strong>{s.name}</strong>.{" "}
+            {s.email ? <>Their replies go to <strong className="break-all">{s.email}</strong>.</> : <>Add an email for parents so they can reply.</>}{" "}
+            <Link className="text-violet-800 underline" href="/setting">Change in Settings</Link>
+          </p>
           <Link className="btn-secondary" href="/feedback/questions">✏️ Choose your questions</Link>
         </section>
       </div>

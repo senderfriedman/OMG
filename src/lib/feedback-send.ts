@@ -29,8 +29,11 @@ export async function surveyRecipients(settingId: string) {
   return [...byEmail.entries()].map(([email, name]) => ({ email, name }));
 }
 
-function emailHtml(o: { settingName: string; intro: string; link: string; closes: string; phone: string }) {
+type EmailParts = { settingName: string; intro: string; link: string; closes: string; phone: string; replyTo: string };
+
+function emailHtml(o: EmailParts) {
   const intro = o.intro ? `<p style="margin:0 0 16px">${escapeHtml(o.intro).replace(/\n/g, "<br>")}</p>` : "";
+  const contact = o.replyTo ? "To get in touch, just reply to this email." : o.phone ? `To get in touch, call ${escapeHtml(o.phone)}.` : "";
   return `<!DOCTYPE html><html><body style="margin:0;background:#fffaf2;font-family:Arial,Helvetica,sans-serif;color:#1f2937">
 <div style="max-width:560px;margin:0 auto;padding:24px">
 <div style="background:#ffffff;border:1px solid #f1e6d6;border-radius:20px;padding:28px">
@@ -39,10 +42,20 @@ ${intro}
 <p style="margin:0 0 16px">It takes about 2 minutes. You can add your name or stay anonymous.</p>
 <p style="margin:24px 0"><a href="${escapeHtml(o.link)}" style="display:inline-block;background:#6d28d9;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Give feedback</a></p>
 <p style="margin:0 0 8px;font-size:14px;color:#4b5563">The survey is open until ${escapeHtml(o.closes)}. This link is just for you, so please don't forward it.</p>
-<p style="margin:0;font-size:14px;color:#4b5563">Please don't reply to this email.${o.phone ? ` To talk to us, call ${escapeHtml(o.phone)}.` : ""}</p>
+${contact ? `<p style="margin:0;font-size:14px;color:#4b5563">${contact}</p>` : ""}
 </div>
 <p style="font-size:12px;color:#6b7280;text-align:center">If the button doesn't work, copy this link into your browser:<br>${escapeHtml(o.link)}</p>
 </div></body></html>`;
+}
+
+function emailText(o: EmailParts) {
+  return [
+    `${o.settingName} would love your feedback`, "", o.intro, o.intro ? "" : null,
+    "It takes about 2 minutes. You can add your name or stay anonymous.", "",
+    `Give feedback: ${o.link}`, "",
+    `The survey is open until ${o.closes}. This link is just for you, so please don't forward it.`,
+    o.replyTo ? "To get in touch, just reply to this email." : o.phone ? `To get in touch, call ${o.phone}.` : null,
+  ].filter((l) => l !== null).join("\n");
 }
 
 export type SendResult = { roundId: string; sent: number; failed: number; firstError?: string };
@@ -54,9 +67,14 @@ async function sendInvites(roundId: string, base: string): Promise<SendResult> {
     // A fresh token each time: only its hash is stored, so the email is the only copy.
     const token = randomBytes(24).toString("base64url");
     await db.feedbackInvite.update({ where: { id: inv.id }, data: { tokenHash: hashToken(token) } });
-    const r = await sendEmail(inv.email, round.setting.name, `${round.setting.name} would love your feedback`, emailHtml({
-      settingName: round.setting.name, intro: round.intro, link: `${base}/survey/${token}`, closes: formatDate(round.closesAt), phone: round.setting.phone,
-    }));
+    const parts: EmailParts = {
+      settingName: round.setting.name, intro: round.intro, link: `${base}/survey/${token}`, closes: formatDate(round.closesAt),
+      phone: round.setting.phone, replyTo: round.setting.email,
+    };
+    const r = await sendEmail({
+      to: inv.email, fromName: round.setting.name, replyTo: round.setting.email || undefined,
+      subject: `${round.setting.name} would love your feedback`, html: emailHtml(parts), text: emailText(parts),
+    });
     await db.feedbackInvite.update({ where: { id: inv.id }, data: r.ok ? { status: "SENT", error: "" } : { status: "FAILED", error: r.error.slice(0, 300) } });
     if (r.ok) result.sent++;
     else { result.failed++; result.firstError ??= r.error; if (r.notConfigured) break; }

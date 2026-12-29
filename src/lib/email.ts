@@ -1,54 +1,57 @@
 import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
 
 export type EmailResult = { ok: true; ref: string } | { ok: false; error: string; notConfigured?: boolean };
 
 const clean = (v: string | undefined) => (v ?? "").trim().replace(/^["']|["']$/g, "");
-const base = () => clean(process.env.CLICKSEND_EMAIL_API_URL) || "https://rest.clicksend.com/v3";
 
 /**
- * Emails go through ClickSend (the same account as the texts). EMAIL_FROM is the sender
- * address, which must be added and verified in ClickSend first (Email > Settings > Sending addresses).
+ * Emails go out through OMG's Google Workspace mailbox (SMTP with an app password), set in Render:
+ * EMAIL_USER (the mailbox, e.g. feedback@theofstedmanagementgroup.co.uk) and EMAIL_APP_PASSWORD.
+ * Each email shows the childminder's setting name as the sender and replies go to the childminder.
  */
-export const emailConfigured = () =>
-  !!clean(process.env.CLICKSEND_USERNAME) && !!clean(process.env.CLICKSEND_API_KEY) && !!clean(process.env.EMAIL_FROM);
+export const emailConfigured = () => !!clean(process.env.EMAIL_USER) && !!clean(process.env.EMAIL_APP_PASSWORD);
 
-const authHeader = () => `Basic ${Buffer.from(`${clean(process.env.CLICKSEND_USERNAME)}:${clean(process.env.CLICKSEND_API_KEY)}`).toString("base64")}`;
-
-let senderId: { address: string; id: string } | null = null;
-
-/** ClickSend wants the ID of a verified sending address, not the address itself. */
-async function fromId(): Promise<string> {
-  const address = clean(process.env.EMAIL_FROM).toLowerCase();
-  if (senderId?.address === address) return senderId.id;
-  const res = await fetch(`${base()}/email/addresses?limit=100`, { headers: { Authorization: authHeader(), Accept: "application/json" }, signal: AbortSignal.timeout(15_000) });
-  if (res.status === 401) throw new Error("ClickSend refused the login: check CLICKSEND_USERNAME and CLICKSEND_API_KEY in Render.");
-  if (!res.ok) throw new Error(`ClickSend replied ${res.status} when looking up the sending address.`);
-  const json = await res.json().catch(() => null);
-  const list: Record<string, unknown>[] = json?.data?.data ?? json?.data ?? [];
-  const match = (Array.isArray(list) ? list : []).find((a) => String(a.email_address ?? "").toLowerCase() === address);
-  if (!match) throw new Error(`${address} isn't a sending address in ClickSend yet: add it there and click the link ClickSend emails you.`);
-  if (match.verified === 0 || match.verified === false || match.verified === "0") throw new Error(`${address} isn't verified in ClickSend yet: click the link ClickSend emailed to it.`);
-  senderId = { address, id: String(match.email_address_id) };
-  return senderId.id;
+let transport: Transporter | null = null;
+function mailer() {
+  transport ??= nodemailer.createTransport({
+    host: clean(process.env.EMAIL_SMTP_HOST) || "smtp.gmail.com",
+    port: Number(process.env.EMAIL_SMTP_PORT) || 465,
+    secure: (Number(process.env.EMAIL_SMTP_PORT) || 465) === 465,
+    auth: { user: clean(process.env.EMAIL_USER), pass: clean(process.env.EMAIL_APP_PASSWORD).replace(/\s+/g, "") },
+    pool: true,
+    maxConnections: 1,
+    connectionTimeout: 15_000,
+    socketTimeout: 30_000,
+  });
+  return transport;
 }
 
-/** Sends one email. `html` is the whole body. */
-export async function sendEmail(to: string, fromName: string, subject: string, html: string): Promise<EmailResult> {
-  if (!emailConfigured()) return { ok: false, error: "Email isn't set up yet (EMAIL_FROM and the ClickSend keys in Render).", notConfigured: true };
+// Header-safe display name: no quotes, angle brackets or line breaks.
+const displayName = (s: string) => s.replace(/["<>\r\n]/g, "").trim().slice(0, 70) || "Your childminder";
+
+/** Sends one email. `fromName` is shown as the sender; replies go to `replyTo` if given. */
+export async function sendEmail(o: { to: string; fromName: string; replyTo?: string; subject: string; html: string; text: string }): Promise<EmailResult> {
+  if (!emailConfigured()) return { ok: false, error: "Email isn't set up yet (EMAIL_USER and EMAIL_APP_PASSWORD in Render).", notConfigured: true };
   try {
-    const res = await fetch(`${base()}/email/send`, {
-      method: "POST",
-      headers: { Authorization: authHeader(), "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ to: [{ email: to }], from: { email_address_id: await fromId(), name: fromName.slice(0, 60) }, subject, body: html }),
-      signal: AbortSignal.timeout(20_000),
+    const info = await mailer().sendMail({
+      from: { name: displayName(o.fromName), address: clean(process.env.EMAIL_USER) },
+      ...(o.replyTo ? { replyTo: { name: displayName(o.fromName), address: o.replyTo } } : {}),
+      to: o.to,
+      subject: o.subject.replace(/[\r\n]/g, " "),
+      html: o.html,
+      text: o.text,
     });
-    const raw = await res.text();
-    let data: { response_code?: string; response_msg?: string; data?: { message_id?: string; status?: string } } = {};
-    try { data = JSON.parse(raw); } catch { /* not JSON */ }
-    if (!res.ok) return { ok: false, error: `ClickSend didn't send it (${res.status}): ${data.response_msg || data.response_code || raw.slice(0, 160)}` };
-    return { ok: true, ref: data.data?.message_id ?? "" };
+    if (info.rejected?.length) return { ok: false, error: "The email address was refused." };
+    return { ok: true, ref: info.messageId ?? "" };
   } catch (e) {
-    return { ok: false, error: e instanceof Error ? (e.name === "TimeoutError" ? "ClickSend didn't answer in time." : e.message) : "Couldn't reach ClickSend." };
+    const err = e as { code?: string; responseCode?: number; message?: string };
+    if (err.code === "EAUTH" || err.responseCode === 535) {
+      return { ok: false, error: "Google refused the sign-in: check EMAIL_USER and EMAIL_APP_PASSWORD in Render (use an app password, not the normal password).", notConfigured: true };
+    }
+    if (err.responseCode === 550 || err.responseCode === 553) return { ok: false, error: "The email address was refused." };
+    if (err.code === "ETIMEDOUT" || err.code === "ECONNECTION" || err.code === "ESOCKET") return { ok: false, error: "Couldn't reach Google's mail server. Try again later.", notConfigured: true };
+    return { ok: false, error: `The email couldn't be sent${err.message ? `: ${err.message.slice(0, 160)}` : "."}` };
   }
 }
 

@@ -4,7 +4,7 @@ import { FormError } from "@/components/FormError";
 import { SubmitButton } from "@/components/SubmitButton";
 import type { DetailsState } from "./actions";
 
-type Values = { name: string; address: string; phone: string; ofstedNumber: string };
+type Values = { name: string; address: string; phone: string; email: string; ofstedNumber: string };
 
 export function DetailsForm({ action, values }: { action: (s: DetailsState, d: FormData) => Promise<DetailsState>; values: Values }) {
   const { state, formAction, onSubmit, pending } = useActionForm(action, {} as DetailsState);
@@ -16,6 +16,11 @@ export function DetailsForm({ action, values }: { action: (s: DetailsState, d: F
         <label className="label" htmlFor="s-phone">Phone number</label>
         <input className="input" id="s-phone" name="phone" type="tel" required minLength={10} maxLength={20} pattern="[0-9+() ]{10,20}" defaultValue={values.phone} aria-describedby="s-phone-hint" />
         <p id="s-phone-hint" className="mt-1 text-sm text-gray-600">Shown on printed records and at the end of daily texts to parents.</p>
+      </div>
+      <div>
+        <label className="label" htmlFor="s-email">Email for parents</label>
+        <input className="input" id="s-email" name="email" type="email" maxLength={120} defaultValue={values.email} aria-describedby="s-email-hint" />
+        <p id="s-email-hint" className="mt-1 text-sm text-gray-600">When parents reply to a feedback email, it comes here.</p>
       </div>
       <div className="sm:col-span-2"><label className="label" htmlFor="s-address">Address</label><textarea className="input" id="s-address" name="address" required rows={2} maxLength={300} defaultValue={values.address} /></div>
       <div><label className="label" htmlFor="s-ofsted">Ofsted registration number (optional)</label><input className="input" id="s-ofsted" name="ofstedNumber" maxLength={20} defaultValue={values.ofstedNumber} /></div>

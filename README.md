@@ -94,7 +94,9 @@ statutory framework for childminders requires for daily running.
   we did" note. The OMG team sees each client's overall rating (not the
   answers), and it's copied to SmartSuite's Clients & Settings fields
   "Parent Feedback Rating" and "Parent Feedback Responses". Emails go through
-  ClickSend: set `EMAIL_FROM` to a sending address verified in ClickSend.
+  OMG's Google Workspace mailbox (`EMAIL_USER`, `EMAIL_APP_PASSWORD`), showing
+  the setting's name as the sender, with replies going to the childminder's
+  "Email for parents" in Settings.
 - **Inspection readiness** — a guide score shown bottom left on every page,
   with a page listing what to work on by Ofsted inspection area. It combines
   records in the app (child records, collection, register, telling parents
